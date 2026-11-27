@@ -2,8 +2,9 @@ import { Suspense, lazy, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, useScroll, useTransform } from 'framer-motion'
 import { Arrow, ease } from '../components/ui.jsx'
-import { BigCTA, IndustriesGrid, Marquee, Process, ServicesIndex, SolutionsCatalog, Testimonials, Values } from '../components/Sections.jsx'
+import { BigCTA, IndustriesGrid, Marquee, Process, ServicesIndex, SolutionsCatalog, Testimonials } from '../components/Sections.jsx'
 import { Typed, useSplashDone, useTypedLines } from '../components/Intro.jsx'
+import ValuesDeck from '../components/ValuesDeck.jsx'
 import WhoWeAre from '../components/WhoWeAre.jsx'
 import { heroImage, solutionCount, testimonials } from '../data/site.js'
 
@@ -172,16 +173,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Values */}
-      <section className="section section--paper">
-        <div className="container">
-          <div className="section-head">
-            <h2 className="h-1">Our core <span className="italic">values</span></h2>
-            <p className="lead">Integrity, craft, transparency and partnership define who we are — and how every line of code gets written.</p>
-          </div>
-          <Values />
-        </div>
-      </section>
+      <ValuesDeck />
 
       {/* Testimonials (hidden until real quotes are added in site.js) */}
       {testimonials.length > 0 && <section className="section section--night">
