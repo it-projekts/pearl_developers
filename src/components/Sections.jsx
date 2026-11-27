@@ -1,8 +1,9 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring, useTransform, useVelocity } from 'framer-motion'
 import { Arrow, Reveal, SplitWords, ease } from './ui.jsx'
 import ProjectArt from './ProjectArt.jsx'
+import ShapeField from './ShapeField.jsx'
 import { LineIcon } from './MenuIcons.jsx'
 import { WaveGallery, WaveMedia, useWaveGallery } from './WaveGallery.jsx'
 import { services, projects, projectFilters, solutionGroups, industries, process, values, testimonials } from '../data/site.js'
@@ -255,25 +256,45 @@ export function Testimonials() {
 }
 
 /* ─── Big call to action ─── */
+// Each letter is its own piece so two of them can hop up now and then
+function Hop({ text }) {
+  return text.split(' ').map((w, i) => (
+    <span className="cta__word" key={i}>
+      {[...w].map((ch, j) => <span className="hop" key={j}>{ch}</span>)}
+    </span>
+  )).reduce((a, w, i) => (i ? [...a, ' ', w] : [w]), [])
+}
+
 export function BigCTA() {
+  const box = useRef(null)
+  const title = useRef(null)
+  const still = useReducedMotion()
+  useEffect(() => {
+    if (still) return
+    const letters = [...title.current.querySelectorAll('.hop')]
+    const id = setInterval(() => {
+      const picks = new Set()
+      while (picks.size < 2) picks.add(letters[(Math.random() * letters.length) | 0])
+      picks.forEach((el) => {
+        el.classList.remove('is-up')
+        void el.offsetWidth // restart the animation
+        el.classList.add('is-up')
+      })
+    }, 1600)
+    return () => clearInterval(id)
+  }, [still])
+
   return (
     <section className="cta">
-      <motion.div
-        className="cta__orb"
-        style={{ translateX: '-50%', translateY: '-50%' }}
-        animate={{ y: [0, -24, 0] }}
-        transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
-      />
-      <div className="container">
-        <span className="eyebrow">Let’s collaborate</span>
-        <h2 className="cta__big">
-          <SplitWords text="Let’s build" />{' '}
-          <span className="italic"><SplitWords text="something rare" delay={0.15} /></span>
+      <ShapeField keepClear={box} underline={title} />
+      <div className="container" ref={box}>
+        <h2 className="cta__big" ref={title} aria-label="Let’s build something rare">
+          <span aria-hidden="true"><Hop text="Let’s build" /> <span className="italic"><Hop text="something rare" /></span></span>
         </h2>
         <p className="cta__lead">Tell us what you have in mind. We’ll reply within one working day with next steps.</p>
         <div className="cta__actions">
-          <Link to="/contact" className="btn btn--dark">Start a project <Arrow dir="right" /></Link>
-          <Link to="/work" className="btn btn--light">View our work <Arrow /></Link>
+          <Link to="/contact" className="btn cta__btn cta__btn--solid">Start a project <Arrow dir="right" /></Link>
+          <Link to="/work" className="btn cta__btn cta__btn--line">View our work <Arrow /></Link>
         </div>
       </div>
     </section>
