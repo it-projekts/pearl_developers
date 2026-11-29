@@ -8,6 +8,8 @@ const RINGS = [
   { dir: -1, speed: 0.12, rx: 0.36, ry: 0.27, items: [['code', 'Custom software'], ['phone', 'Mobile apps'], ['spark', 'AI tools'], ['globe', 'Websites'], ['chat', 'Chatbots'], ['layers', 'Web systems']] },
   { dir: 1, speed: 0.07, rx: 0.49, ry: 0.42, items: [['coins', 'SACCOs'], ['cap', 'Schools'], ['heart', 'Hospitals'], ['bed', 'Hotels'], ['briefcase', 'Businesses'], ['bank', 'NGOs'], ['sprout', 'Farms'], ['cart', 'Shops'], ['truck', 'Transport'], ['house', 'Real estate']] },
 ]
+// icon colours, handed out in turn so neighbours differ
+const COLORS = ['#ff8fb8', '#ffc069', '#b6a5ea', '#7cc8ff', '#ff8a7a', '#9fe3d4', '#f5a3ff', '#ffe27a']
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
 
 // Each line lights up word by word over its own stretch of the scroll (0 to 1)
@@ -108,8 +110,8 @@ export default function WhoWeAre() {
               <span className="who__ring" style={{ '--rx': RINGS[0].rx, '--ry': RINGS[0].ry }} aria-hidden="true" />
               <span className="who__ring" style={{ '--rx': RINGS[1].rx, '--ry': RINGS[1].ry }} aria-hidden="true" />
               <ul aria-label="What we build, and who for">
-                {RINGS.flatMap((r) => r.items).map(([icon, label]) => (
-                  <li className="who__tag" key={label}><LineIcon name={icon} size={18} stroke={1.8} />{label}</li>
+                {RINGS.flatMap((r) => r.items).map(([icon, label], i) => (
+                  <li className="who__tag" key={label} style={{ '--c': COLORS[(i * 3) % COLORS.length] }}><LineIcon name={icon} size={28} stroke={1.7} /><span>{label}</span></li>
                 ))}
               </ul>
             </div>
