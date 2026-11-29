@@ -37,3 +37,7 @@
 .vals--still { height: auto; }
 .vals--still .vals__stage { position: relative; height: auto; min-height: 100svh; }
 .vals--still .vals__deck { min-height: 70svh; }
+
+/* value card titles in capitals */
+.vc__top h3 { text-transform: uppercase; letter-spacing: .02em; }
+@media (max-width: 639px) { .vc__top h3 { font-size: 13.5px; letter-spacing: 0; } }
