@@ -135,11 +135,8 @@ export default function Home() {
       {/* Solutions */}
       <section className="section section--night">
         <div className="container">
-          <div className="section-head">
-            <h2 className="h-1">{solutionCount}+ systems</h2>
-            <p className="lead" style={{ color: '#b5acb0' }}>
-              Battle‑tested platforms we have already built — SACCOs, schools, hospitals, hotels, POS, ERP and more — customised to your brand and workflow in weeks, not months.
-            </p>
+          <div className="section-head" style={{ gridTemplateColumns: '1fr' }}>
+            <h2 className="h-1">{solutionCount}+ systems deployed</h2>
           </div>
           <SolutionsCatalog compact />
           <div style={{ marginTop: 40 }}>
