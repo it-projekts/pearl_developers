@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring, useTransform, useVelocity } from 'framer-motion'
 import { Arrow, Reveal, SplitWords, ease } from './ui.jsx'
 import ProjectArt from './ProjectArt.jsx'
-import ShapeField from './ShapeField.jsx'
 import { LineIcon } from './MenuIcons.jsx'
 import { WaveGallery, WaveMedia, useWaveGallery } from './WaveGallery.jsx'
 import { services, projects, projectFilters, solutionGroups, industries, process, values, testimonials } from '../data/site.js'
@@ -269,7 +268,6 @@ function Hop({ text }) {
 export function BigCTA() {
   const box = useRef(null)
   const title = useRef(null)
-  const actions = useRef(null)
   const still = useReducedMotion()
   useEffect(() => {
     if (still) return
@@ -294,13 +292,12 @@ export function BigCTA() {
 
   return (
     <section className="cta">
-      <ShapeField keepClear={actions} top={actions} />
       <div className="container" ref={box}>
         <h2 className="cta__big" ref={title} aria-label="Let’s build something rare">
           <span aria-hidden="true"><span className="cta__line"><Hop text="Let’s build" /></span> <span className="cta__line italic"><Hop text="something rare" /></span></span>
         </h2>
         <p className="cta__lead">Tell us what you have in mind. We’ll reply within one working day with next steps.</p>
-        <div className="cta__actions" ref={actions}>
+        <div className="cta__actions">
           <Link to="/contact" className="btn cta__btn cta__btn--solid">Start a project <Arrow dir="right" /></Link>
           <Link to="/work" className="btn cta__btn cta__btn--line">View our work <Arrow /></Link>
         </div>

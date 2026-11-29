@@ -1,7 +1,6 @@
-/* Closing call to action: white shapes on deep teal, swept by the pointer */
-.cta { position: relative; overflow: hidden; isolation: isolate; text-align: center; color: #fff; padding: clamp(110px, 12vw, 170px) 0 clamp(170px, 20vw, 280px);
-  background: radial-gradient(70% 80% at 50% 50%, #0f8a7c 0%, #0b6f68 55%, #084d52 100%); touch-action: pan-y; }
-.cta__field { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; display: block; }
+/* Closing call to action on deep teal */
+.cta { position: relative; overflow: hidden; isolation: isolate; text-align: center; color: #fff; padding: clamp(110px, 12vw, 170px) 0;
+  background: radial-gradient(70% 80% at 50% 50%, #0f8a7c 0%, #0b6f68 55%, #084d52 100%); }
 .cta .container { position: relative; z-index: 1; width: fit-content; max-width: min(100%, 980px); }
 .cta__big { margin: 0 auto 26px; max-width: 12ch; color: #fff; font-size: clamp(46px, 7.4vw, 116px); }
 .cta__word { display: inline-block; white-space: nowrap; }
