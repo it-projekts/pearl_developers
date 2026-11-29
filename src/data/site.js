@@ -198,6 +198,49 @@ export const solutionGroups = [
   },
 ]
 
+// What each system covers: shown on the back of its card when you hover it.
+export const solutionPoints = {
+  'ERP Systems': ['Finance & accounting', 'Procurement', 'HR & payroll', 'Operations dashboards'],
+  'CRM Systems': ['Lead tracking', 'Customer records', 'Sales pipeline', 'Follow-up reminders'],
+  'Business Management Systems': ['Daily operations', 'Sales & invoicing', 'Expenses', 'Business reports'],
+  'Inventory Management': ['Stock levels', 'Supplier records', 'Branch transfers', 'Low-stock alerts'],
+  'Point of Sale (POS)': ['Fast checkout', 'Receipts', 'Shift reports', 'Stock sync'],
+  'Employee Management': ['Staff records', 'Attendance', 'Leave requests', 'Payroll'],
+  'Project Management': ['Project plans', 'Milestones', 'Budgets', 'Team workload'],
+  'Task Management': ['Task boards', 'Assignments', 'Deadlines', 'Progress tracking'],
+  'Information Systems': ['Custom records', 'Search & filters', 'User roles', 'Reports'],
+  'Performance & Productivity Assessment': ['Goal setting', 'Appraisals', 'Productivity scores', 'Review reports'],
+  'SACCO Management Systems': ['Members & shares', 'Savings', 'Loans', 'Dividends', 'Statements'],
+  'Loan & Microfinance Apps': ['Loan applications', 'Credit scoring', 'Disbursement', 'Repayment tracking'],
+  'Mobile Money & Payments': ['MTN MoMo', 'Airtel Money', 'Card payments', 'Payment reports'],
+  'Charity & Donation Platforms': ['Campaigns', 'Donor records', 'Pledges', 'Transparent reports'],
+  'Hospital Management Systems': ['Patient records', 'Appointments', 'Pharmacy & lab', 'Billing'],
+  'Hotel Management Systems': ['Reservations', 'Room status', 'Housekeeping', 'Front desk'],
+  'Restaurant Management': ['Table management', 'Kitchen display', 'Menus', 'Orders'],
+  'Food Ordering & Delivery': ['Customer app', 'Rider app', 'Restaurant dashboard', 'Order tracking'],
+  'Tourism & Travel Systems': ['Tour packages', 'Bookings', 'Itineraries', 'Travel app'],
+  'School Management Systems': ['Admissions', 'School fees', 'Report cards', 'Timetables', 'Parents portal'],
+  'eLearning Platforms': ['Online courses', 'Quizzes', 'Live classes', 'Certificates'],
+  'Voting & Election Systems': ['Voter registration', 'Secure ballots', 'Live results', 'Audit trail'],
+  'Survey & Opinion Polls': ['Questionnaires', 'Sampling', 'Data collection', 'Live analytics'],
+  'Job Application Systems': ['Job postings', 'Applications', 'Shortlisting', 'Interview scheduling'],
+  'Park & Facility Management': ['Visitor records', 'Gate access', 'Tickets', 'Facility bookings'],
+  'E‑commerce Platforms': ['Online store', 'Marketplace', 'Vendor dashboards', 'Mobile money checkout'],
+  'Taxi Park Management': ['Vehicle register', 'Routes', 'Driver records', 'Dues & daily collections'],
+  'Real Estate Management': ['Property listings', 'Tenant records', 'Rent collection', 'Maintenance requests'],
+  'Event Management': ['Event pages', 'Registrations', 'Guest lists', 'Check-in'],
+  'Ticketing Systems': ['Event tickets', 'QR validation', 'Support tickets', 'Sales reports'],
+  'Farm Management Systems': ['Crops', 'Livestock', 'Inputs & yields', 'Farm finances'],
+  'Chat & Messaging Apps': ['Real-time messaging', 'Group chats', 'Media sharing', 'Voice & video calls'],
+  'Customer Support Chatbots': ['Website chat', 'WhatsApp bot', 'Social media replies', 'Hand-off to staff'],
+  'Content Management Systems': ['Page editor', 'Blog & news', 'Media library', 'User roles'],
+  'Organisational Websites': ['Company websites', 'NGO websites', 'Church websites', 'Easy updates'],
+  'CCTV Camera Installations': ['Site survey & design', 'Supply & installation', 'Remote viewing', 'Maintenance'],
+  'Intrusion Detection Systems': ['Network monitoring', 'Threat alerts', 'Suricata rules', 'Incident reports'],
+  'Smoke & Fire Detection': ['Connected sensors', 'SMS alerts', 'App alerts', 'Device status'],
+  'Embedded Systems & Robotics': ['Microcontrollers', 'Automation', 'Sensors', 'Prototypes'],
+}
+
 export const solutionCount = solutionGroups.reduce((n, g) => n + g.items.length, 0)
 
 // TODO adjust to your real numbers

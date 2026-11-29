@@ -5,7 +5,7 @@ import { Arrow, Reveal, SplitWords, ease } from './ui.jsx'
 import ProjectArt from './ProjectArt.jsx'
 import { LineIcon } from './MenuIcons.jsx'
 import { WaveGallery, WaveMedia, useWaveGallery } from './WaveGallery.jsx'
-import { services, projects, projectFilters, solutionGroups, industries, process, values, testimonials } from '../data/site.js'
+import { services, solutionPoints, projects, projectFilters, solutionGroups, industries, process, values, testimonials } from '../data/site.js'
 
 /* ─── Marquee ─── */
 export function Marquee({ items }) {
@@ -162,12 +162,22 @@ export function SolutionsCatalog({ initial = 'all', compact = false }) {
         <AnimatePresence mode="popLayout">
           {shown.map((s) => (
             <motion.div key={s.title} layout initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95 }} transition={{ duration: 0.5, ease }}>
-              <Link to={`/contact?topic=${encodeURIComponent(s.title)}`} className="sol-card">
-                <span className="sol-card__tag">{s.groupTitle}</span>
-                <div className="sol-card__body">
-                  {compact ? <TypeTitle text={s.title} /> : <h3>{s.title}</h3>}
-                  {compact ? <FocusText text={s.text} /> : <p>{s.text}</p>}
-                </div>
+              {/* hovering (or tabbing to) a card flips it over to show what the system covers */}
+              <Link to={`/contact?topic=${encodeURIComponent(s.title)}`} className="sol-flip">
+                <span className="sol-flip__in">
+                  <span className="sol-card sol-side">
+                    <span className="sol-card__tag">{s.groupTitle}</span>
+                    <span className="sol-card__body">
+                      {compact ? <TypeTitle text={s.title} /> : <h3>{s.title}</h3>}
+                      {compact ? <FocusText text={s.text} /> : <p>{s.text}</p>}
+                    </span>
+                  </span>
+                  <span className="sol-side sol-back" aria-hidden="true">
+                    <b>{s.title}</b>
+                    <ul>{(solutionPoints[s.title] || []).map((t) => <li key={t}>{t}</li>)}</ul>
+                    <em>Ask about this system <Arrow dir="right" size={16} /></em>
+                  </span>
+                </span>
               </Link>
             </motion.div>
           ))}
