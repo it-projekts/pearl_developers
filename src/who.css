@@ -31,3 +31,9 @@
 .who__tag svg { color: var(--c); flex: none; filter: drop-shadow(0 1px 6px rgba(4, 30, 34, .8)); }
 @media (max-width: 559px) { .who__ring { left: calc(50% - var(--rx) * 80%); width: calc(var(--rx) * 160%); } }
 @media (max-width: 899px) { .who__tag { gap: 3px; font-size: 11px; } .who__tag svg { width: 20px; height: 20px; } }
+
+/* "What we do?" running round the text block */
+.who__text { position: relative; }
+.text-ring { position: absolute; z-index: -1; max-width: none; overflow: visible; pointer-events: none; font: 600 13px var(--sans); letter-spacing: .18em; fill: #9fe3d4; opacity: .85; }
+.who__text { isolation: isolate; }
+@media (max-width: 899px) { .text-ring { font-size: 10px; } }
