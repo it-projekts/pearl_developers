@@ -1,6 +1,6 @@
-/* Closing call to action, on the same soft paper colour as "What we do" */
+/* Closing call to action, on a soft mint green */
 .cta { position: relative; overflow: hidden; isolation: isolate; text-align: center; color: var(--ink); padding: clamp(110px, 12vw, 170px) 0;
-  background: var(--paper); }
+  background: #e2f0ec; }
 .cta .container { position: relative; z-index: 1; width: fit-content; max-width: min(100%, 980px); }
 .cta__big { margin: 0 auto 26px; max-width: 12ch; color: var(--ink); font-size: clamp(46px, 7.4vw, 116px); }
 .cta__word { display: inline-block; white-space: nowrap; }
