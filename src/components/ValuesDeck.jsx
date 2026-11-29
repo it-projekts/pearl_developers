@@ -42,7 +42,7 @@ function Face({ v }) {
   return (
     <>
       <div className="vc__top"><h3>{v.title}</h3><LineIcon name={v.icon} size={30} stroke={1.6} /></div>
-      <p>{v.text}</p>
+      <ul aria-label={v.text}>{v.points.map((t) => <li key={t}>{t}</li>)}</ul>
       <div className="vc__bottom" aria-hidden="true"><LineIcon name={v.icon} size={30} stroke={1.6} /><span>{v.title}</span></div>
     </>
   )
