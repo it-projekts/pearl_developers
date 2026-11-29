@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring, useTransform, useVelocity } from 'framer-motion'
+import { AnimatePresence, motion, useInView, useReducedMotion, useScroll, useSpring, useTransform, useVelocity } from 'framer-motion'
 import { Arrow, Reveal, SplitWords, ease } from './ui.jsx'
 import ProjectArt from './ProjectArt.jsx'
 import { LineIcon } from './MenuIcons.jsx'
@@ -164,9 +164,9 @@ export function SolutionsCatalog({ initial = 'all', compact = false }) {
             <motion.div key={s.title} layout initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95 }} transition={{ duration: 0.5, ease }}>
               <Link to={`/contact?topic=${encodeURIComponent(s.title)}`} className="sol-card">
                 <span className="sol-card__tag">{s.groupTitle}</span>
-                <div>
-                  <h3>{s.title}</h3>
-                  <p style={{ marginTop: 8 }}>{s.text}</p>
+                <div className="sol-card__body">
+                  {compact ? <TypeTitle text={s.title} /> : <h3>{s.title}</h3>}
+                  {compact ? <FocusText text={s.text} /> : <p>{s.text}</p>}
                 </div>
               </Link>
             </motion.div>
@@ -175,6 +175,47 @@ export function SolutionsCatalog({ initial = 'all', compact = false }) {
       </motion.div>
       {!shown.length && <p className="muted">No systems match “{q}”. Tell us what you need — we build custom too.</p>}
     </div>
+  )
+}
+
+/* Home: a card title types itself out when the card comes into view */
+function TypeTitle({ text }) {
+  const ref = useRef(null)
+  const seen = useInView(ref, { once: true, margin: '-12% 0px' })
+  const still = useReducedMotion()
+  const [n, setN] = useState(0)
+  useEffect(() => {
+    if (!seen || still) return
+    let i = 0
+    const id = setInterval(() => { i += 1; setN(i); if (i >= text.length) clearInterval(id) }, 45)
+    return () => clearInterval(id)
+  }, [seen, still, text])
+  const done = still || n >= text.length
+  // the untyped part stays in place, invisible, so the card never jumps
+  return (
+    <h3 ref={ref} aria-label={text}>
+      <span aria-hidden="true">{done ? text : text.slice(0, n)}{!done && seen && <i className="sol-caret" />}<span className="sol-ghost">{done ? '' : text.slice(n)}</span></span>
+    </h3>
+  )
+}
+
+/* Home: description words come into focus one after another as you scroll */
+function Word({ progress, from, to, children }) {
+  const opacity = useTransform(progress, [from, to], [0.12, 1])
+  const filter = useTransform(progress, [from, to], ['blur(6px)', 'blur(0px)'])
+  const y = useTransform(progress, [from, to], [8, 0])
+  return <motion.span className="sol-word" style={{ opacity, filter, y }}>{children} </motion.span>
+}
+function FocusText({ text }) {
+  const ref = useRef(null)
+  const still = useReducedMotion()
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.95', 'start 0.55'] })
+  if (still) return <p>{text}</p>
+  const words = text.split(' ')
+  return (
+    <p ref={ref} aria-label={text}>
+      <span aria-hidden="true">{words.map((w, i) => <Word key={i} progress={scrollYProgress} from={i / (words.length + 2)} to={(i + 3) / (words.length + 2)}>{w}</Word>)}</span>
+    </p>
   )
 }
 

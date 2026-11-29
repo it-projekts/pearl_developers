@@ -14,6 +14,7 @@ import './who.css'
 import './services.css'
 import './values.css'
 import './cta.css'
+import './solutions.css'
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

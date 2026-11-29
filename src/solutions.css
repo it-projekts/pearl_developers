@@ -1,0 +1,11 @@
+/* Systems cards: serif titles and readable descriptions, like the industries list */
+.sol-card__tag { text-transform: none; letter-spacing: 0; font-size: 13px; }
+.sol-card__body { display: grid; gap: 10px; position: relative; z-index: 1; }
+.sol-card h3 { font-family: var(--serif); font-weight: 400; font-size: clamp(26px, 2.3vw, 36px); line-height: 1.05; letter-spacing: -0.01em; }
+.sol-card p { font-size: 15.5px; line-height: 1.5; max-width: 34ch; }
+.section--night .sol-card h3 { color: #f3ece6; }
+.section--night .sol-card p { color: #b9d3d6; }
+.sol-ghost { visibility: hidden; }
+.sol-caret { display: inline-block; width: 2px; height: .9em; margin: 0 1px -0.08em; background: currentColor; animation: sol-blink .8s steps(1) infinite; }
+@keyframes sol-blink { 50% { opacity: 0; } }
+.sol-word { display: inline-block; white-space: pre; will-change: filter, opacity, transform; }

@@ -2,7 +2,7 @@ import { Suspense, lazy, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, useScroll, useTransform } from 'framer-motion'
 import { Arrow, ease } from '../components/ui.jsx'
-import { BigCTA, IndustriesGrid, Marquee, Process, ServicesIndex, SolutionsCatalog, Testimonials } from '../components/Sections.jsx'
+import { BigCTA, Marquee, Process, ServicesIndex, SolutionsCatalog, Testimonials } from '../components/Sections.jsx'
 import { Typed, useSplashDone, useTypedLines } from '../components/Intro.jsx'
 import ValuesDeck from '../components/ValuesDeck.jsx'
 import WhoWeAre from '../components/WhoWeAre.jsx'
@@ -142,17 +142,6 @@ export default function Home() {
           <div style={{ marginTop: 40 }}>
             <Link to="/solutions" className="btn btn--iri">Browse all solutions <Arrow dir="right" /></Link>
           </div>
-        </div>
-      </section>
-
-      {/* Industries */}
-      <section className="section section--night" style={{ paddingTop: 0 }}>
-        <div className="container">
-          <div className="section-head">
-            <h2 className="h-2">Industries we <span className="italic">serve</span></h2>
-            <p className="lead" style={{ color: '#b5acb0' }}>Deep domain knowledge across the sectors that move East Africa and beyond.</p>
-          </div>
-          <IndustriesGrid limit={9} />
         </div>
       </section>
 
