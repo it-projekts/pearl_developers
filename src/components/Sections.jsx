@@ -256,11 +256,12 @@ export function Testimonials() {
 }
 
 /* ─── Big call to action ─── */
-// Each letter is its own piece so two of them can hop up now and then
+// Each letter sits in its own little window. When it hops, it slides up out
+// of sight while a copy of the same letter rises from below to take its place.
 function Hop({ text }) {
   return text.split(' ').map((w, i) => (
     <span className="cta__word" key={i}>
-      {[...w].map((ch, j) => <span className="hop" key={j}>{ch}</span>)}
+      {[...w].map((ch, j) => <span className="hop" key={j}><span className="hop__in" data-ch={ch}>{ch}</span></span>)}
     </span>
   )).reduce((a, w, i) => (i ? [...a, ' ', w] : [w]), [])
 }
@@ -268,6 +269,7 @@ function Hop({ text }) {
 export function BigCTA() {
   const box = useRef(null)
   const title = useRef(null)
+  const actions = useRef(null)
   const still = useReducedMotion()
   useEffect(() => {
     if (still) return
@@ -276,9 +278,15 @@ export function BigCTA() {
       const picks = new Set()
       while (picks.size < 2) picks.add(letters[(Math.random() * letters.length) | 0])
       picks.forEach((el) => {
-        el.classList.remove('is-up')
-        void el.offsetWidth // restart the animation
+        if (el.classList.contains('is-up')) return
         el.classList.add('is-up')
+        // once the copy has arrived, quietly put the original back (they look the same)
+        setTimeout(() => {
+          el.classList.add('is-reset')
+          el.classList.remove('is-up')
+          void el.offsetWidth
+          el.classList.remove('is-reset')
+        }, 900)
       })
     }, 1600)
     return () => clearInterval(id)
@@ -286,13 +294,13 @@ export function BigCTA() {
 
   return (
     <section className="cta">
-      <ShapeField keepClear={box} underline={title} />
+      <ShapeField keepClear={actions} top={actions} />
       <div className="container" ref={box}>
         <h2 className="cta__big" ref={title} aria-label="Let’s build something rare">
-          <span aria-hidden="true"><Hop text="Let’s build" /> <span className="italic"><Hop text="something rare" /></span></span>
+          <span aria-hidden="true"><span className="cta__line"><Hop text="Let’s build" /></span> <span className="cta__line italic"><Hop text="something rare" /></span></span>
         </h2>
         <p className="cta__lead">Tell us what you have in mind. We’ll reply within one working day with next steps.</p>
-        <div className="cta__actions">
+        <div className="cta__actions" ref={actions}>
           <Link to="/contact" className="btn cta__btn cta__btn--solid">Start a project <Arrow dir="right" /></Link>
           <Link to="/work" className="btn cta__btn cta__btn--line">View our work <Arrow /></Link>
         </div>

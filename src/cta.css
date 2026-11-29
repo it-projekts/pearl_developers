@@ -1,13 +1,21 @@
 /* Closing call to action: white shapes on deep teal, swept by the pointer */
-.cta { position: relative; overflow: hidden; isolation: isolate; text-align: center; color: #fff; padding: clamp(110px, 13vw, 190px) 0;
+.cta { position: relative; overflow: hidden; isolation: isolate; text-align: center; color: #fff; padding: clamp(110px, 12vw, 170px) 0 clamp(170px, 20vw, 280px);
   background: radial-gradient(70% 80% at 50% 50%, #0f8a7c 0%, #0b6f68 55%, #084d52 100%); touch-action: pan-y; }
 .cta__field { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; display: block; }
 .cta .container { position: relative; z-index: 1; width: fit-content; max-width: min(100%, 980px); }
 .cta__big { margin: 0 auto 26px; max-width: 12ch; color: #fff; font-size: clamp(46px, 7.4vw, 116px); }
 .cta__word { display: inline-block; white-space: nowrap; }
-.hop { display: inline-block; }
-.hop.is-up { animation: cta-hop .75s cubic-bezier(.3, 1.4, .5, 1); }
-@keyframes cta-hop { 0% { transform: none; } 40% { transform: translateY(-.22em) rotate(-4deg); } 100% { transform: none; } }
+/* a letter's window: tall enough for descenders, a little wider for italics */
+.hop { display: inline-block; overflow: hidden; vertical-align: top; margin: 0 -.06em -.22em; }
+.hop__in { position: relative; display: block; padding: 0 .06em .22em; transition: transform .8s cubic-bezier(.7, 0, .2, 1); }
+.hop__in::after { content: attr(data-ch); position: absolute; left: .06em; top: 100%; }
+.hop.is-up .hop__in { transform: translateY(-100%); }
+.hop.is-reset .hop__in { transition: none; }
+/* hovering the heading draws a line under each line of it */
+.cta__line { position: relative; display: inline-block; white-space: nowrap; }
+.cta__line::after { content: ''; position: absolute; left: 0; right: 0; bottom: -.02em; height: max(4px, .06em); background: #fff; transform: scaleX(0); transform-origin: 0 50%; transition: transform .6s cubic-bezier(.7, 0, .2, 1); }
+.cta__big:hover .cta__line::after { transform: scaleX(1); }
+.cta__big:hover .cta__line + .cta__line::after { transition-delay: .12s; }
 .cta__lead { margin: 0 auto 34px; max-width: 44ch; color: rgba(255, 255, 255, .9); opacity: 1; }
 .cta__btn { min-height: 52px; }
 .cta__btn--solid { background: #fff; color: #0a5f56; }
@@ -15,4 +23,4 @@
 .cta__btn--line { background: rgba(8, 77, 82, .55); color: #fff; border: 2px solid rgba(255, 255, 255, .85); }
 .cta__btn--line:hover { background: #fff; color: #0a5f56; }
 .cta__btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-@media (prefers-reduced-motion: reduce) { .hop.is-up { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .hop__in, .cta__line::after { transition: none; } }

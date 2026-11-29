@@ -1,12 +1,12 @@
-// A field of tiny white shapes behind the closing call to action.
-// The pointer sweeps them aside, they drift back home, and every few seconds
-// a group of them flies in to underline the heading, then lets go.
+// A bed of tiny white shapes along the bottom of the closing call to action,
+// rising in a gentle wave from the buttons down. The pointer sweeps them
+// aside and they drift back home.
 import { useEffect, useRef } from 'react'
 
 const TAU = Math.PI * 2
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
 
-export default function ShapeField({ keepClear, underline }) {
+export default function ShapeField({ keepClear, top }) {
   const ref = useRef(null)
 
   useEffect(() => {
@@ -15,7 +15,6 @@ export default function ShapeField({ keepClear, underline }) {
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     let W = 0, H = 0, dpr = 1, dots = [], raf = 0, running = false
     const trail = [] // recent pointer positions: { x, y, t }
-    let group = [], phase = 'free', phaseAt = 0, nextAt = 2500
 
     const local = (el) => {
       const c = canvas.getBoundingClientRect(), r = el.getBoundingClientRect()
@@ -30,39 +29,21 @@ export default function ShapeField({ keepClear, underline }) {
       canvas.width = Math.round(W * dpr)
       canvas.height = Math.round(H * dpr)
       const clear = keepClear.current ? local(keepClear.current) : null
-      const count = Math.min(2600, Math.round((W * H) / (W < 700 ? 600 : 700)))
-      const s = 1 / Math.max(W, 1)
+      // the bed starts level with the buttons and fills everything below
+      const t0 = top.current ? local(top.current).y + local(top.current).h * 0.35 : H * 0.6
+      const edge = (x) => t0 + Math.sin((x / W) * TAU * 1.1 + 0.6) * 18 + Math.sin((x / W) * TAU * 2.7) * 8
+      const step = W < 700 ? 15 : 17
       dots = []
-      // shapes gather in winding bands toward the edges and stay thin behind the text
-      for (let tries = 0; dots.length < count && tries < count * 30; tries++) {
-        const x = Math.random() * W, y = Math.random() * H
-        const ex = (x - W / 2) / (W * 0.46), ey = (y - H / 2) / (H * 0.5)
-        let p = smooth(0.22, 0.95, Math.hypot(ex, ey))
-        const band = Math.sin(x * s * 9 + Math.sin(y * s * 7) * 2.2) + Math.sin(y * s * 11 - x * s * 4)
-        p *= smooth(-1.1, 0.7, band)
-        if (clear && x > clear.x - 40 && x < clear.x + clear.w + 40 && y > clear.y - 30 && y < clear.y + clear.h + 30) p *= 0.04
-        if (Math.random() > p) continue
-        dots.push({ hx: x, hy: y, x, y, vx: 0, vy: 0, a: Math.random() * TAU, va: 0, kind: (Math.random() * 5) | 0, size: 2.2 + Math.random() * 3.6, ph: Math.random() * TAU, tx: 0, ty: 0, delay: 0 })
+      for (let gy = t0 - 40; gy < H + step; gy += step) {
+        for (let gx = -step / 2; gx < W + step; gx += step) {
+          const x = gx + (Math.random() - 0.5) * step * 0.7, y = gy + (Math.random() - 0.5) * step * 0.7
+          let p = smooth(edge(x) - 26, edge(x) + 34, y)
+          if (clear && x > clear.x - 16 && x < clear.x + clear.w + 16 && y > clear.y - 12 && y < clear.y + clear.h + 12) p = 0
+          if (Math.random() > p) continue
+          dots.push({ hx: x, hy: y, x, y, vx: 0, vy: 0, a: Math.random() * TAU, va: 0, kind: (Math.random() * 5) | 0, size: 2.4 + Math.random() * 2.6, ph: Math.random() * TAU })
+        }
       }
-      group = []
-      phase = 'free'
       draw(performance.now(), true)
-    }
-
-    const startUnderline = (now) => {
-      if (!underline.current || !dots.length) return
-      const u = local(underline.current)
-      const n = Math.min(Math.round(u.w / 6), Math.round(dots.length * 0.2))
-      const pool = [...dots].sort(() => Math.random() - 0.5)
-      group = pool.slice(0, n)
-      group.forEach((d, j) => {
-        const t = (j + 0.5) / n
-        d.tx = u.x + t * u.w + (Math.random() - 0.5) * 3
-        d.ty = u.y + u.h + 10 + Math.sin(t * TAU * 3) * 2 + (Math.random() - 0.5) * 4
-        d.delay = j * 3
-      })
-      phase = 'line'
-      phaseAt = now
     }
 
     const shape = (d, fill, stroke) => {
@@ -85,16 +66,11 @@ export default function ShapeField({ keepClear, underline }) {
       const dt = Math.min(2, (now - last) / 16.7)
       last = now
       if (!calm && !once) {
-        if (phase === 'free' && now > nextAt) startUnderline(now)
-        else if (phase === 'line' && now - phaseAt > 3600) { phase = 'free'; group = []; nextAt = now + 3200 + Math.random() * 2500 }
         while (trail.length && now - trail[0].t > 900) trail.shift()
         const t = now / 1000
-        const inLine = phase === 'line' ? new Set(group) : null
         for (const d of dots) {
-          let gx = d.hx + Math.sin(t * 0.7 + d.ph) * 3, gy = d.hy + Math.cos(t * 0.6 + d.ph) * 3
-          let k = 0.018
-          if (inLine?.has(d) && now - phaseAt > d.delay) { gx = d.tx; gy = d.ty; k = 0.045 }
-          let fx = (gx - d.x) * k, fy = (gy - d.y) * k
+          const gx = d.hx + Math.sin(t * 0.7 + d.ph) * 1.5, gy = d.hy + Math.cos(t * 0.6 + d.ph) * 1.5
+          let fx = (gx - d.x) * 0.02, fy = (gy - d.y) * 0.02
           // the pointer and its fading trail push shapes away
           for (const p of trail) {
             const life = 1 - (now - p.t) / 900
@@ -145,14 +121,14 @@ export default function ShapeField({ keepClear, underline }) {
     const io = new IntersectionObserver(([e]) => {
       cancelAnimationFrame(raf)
       running = e.isIntersecting && !calm
-      if (running) { last = performance.now(); nextAt = last + 1500; raf = requestAnimationFrame(loop) }
+      if (running) { last = performance.now(); raf = requestAnimationFrame(loop) }
     })
     const ro = new ResizeObserver(build)
     ro.observe(canvas)
     io.observe(canvas)
     if (document.fonts?.ready) document.fonts.ready.then(build)
     return () => { cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); host.removeEventListener('pointermove', move) }
-  }, [keepClear, underline])
+  }, [keepClear, top])
 
   return <canvas ref={ref} className="cta__field" aria-hidden="true" />
 }
