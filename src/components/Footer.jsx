@@ -1,11 +1,39 @@
+import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { Logo } from './ui.jsx'
 import { company, services, solutionGroups, industries, liveSocials } from '../data/site.js'
 
+// Each piece of footer text rises into place as the page scrolls down to it,
+// one after another within its column
+function useRiseIn(ref) {
+  useEffect(() => {
+    const root = ref.current
+    if (!root || !('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const items = [...root.querySelectorAll('.logo, .footer__contact a, .footer__office, h5, li, .footer__bottom > span')]
+    const order = new Map()
+    items.forEach((el) => {
+      const col = el.closest('.footer__top > div, .footer__bottom') || root
+      const n = order.get(col) || 0
+      order.set(col, n + 1)
+      el.style.setProperty('--d', `${Math.min(n, 12) * 55}ms`)
+    })
+    root.classList.add('rise-ready')
+    const io = new IntersectionObserver((list) => list.forEach((e) => {
+      if (!e.isIntersecting) return
+      e.target.classList.add('is-in')
+      io.unobserve(e.target)
+    }), { rootMargin: '0px 0px -6% 0px' })
+    items.forEach((el) => io.observe(el))
+    return () => io.disconnect()
+  }, [ref])
+}
+
 export default function Footer() {
+  const ref = useRef(null)
+  useRiseIn(ref)
   const topSolutions = solutionGroups.flatMap((g) => g.items.slice(0, 2).map((i) => [i[0], g.key])).slice(0, 10)
   return (
-    <footer className="footer">
+    <footer className="footer" ref={ref}>
       <div className="container">
         <div className="footer__top">
           <div>

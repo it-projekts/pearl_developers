@@ -139,3 +139,10 @@
 .topbar { font-family: 'Poppins', var(--sans); font-weight: 500; font-size: 14.5px; letter-spacing: .01em; }
 @media (max-width: 560px) { .topbar { font-size: 12px; letter-spacing: 0; } }
 @media (max-width: 400px) { .topbar { font-size: 11px; } .topbar__info { gap: 10px; } }
+
+/* Footer text rises into place when the page scrolls down to it */
+.rise-ready :is(.logo, .footer__contact a, .footer__office, h5, li, .footer__bottom > span) {
+  opacity: 0; transform: translateY(46px);
+  transition: opacity .7s ease var(--d, 0ms), transform .9s cubic-bezier(.2, .8, .2, 1) var(--d, 0ms);
+}
+.rise-ready :is(.logo, .footer__contact a, .footer__office, h5, li, .footer__bottom > span).is-in { opacity: 1; transform: none; }
