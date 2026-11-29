@@ -1,6 +1,7 @@
 // WebGL "wave" gallery for project images (unseen.co style).
 // One fixed, see-through canvas draws every registered project image as a
-// soft 3D sheet over its card that waves like a flag in the wind. While you scroll the sheets
+// soft 3D sheet over its card. One wave runs across the whole page, so all the
+// images swell and dip together like a single sheet in the wind. While you scroll the sheets
 // bend and ripple with the scroll speed, tilt back as they leave the screen,
 // and the cards coming up pass in front of the ones going away.
 // The real <img> stays in the page (for layout, SEO and screen readers) but
@@ -18,6 +19,7 @@ const vertex = /* glsl */ `
   varying vec2 vUv;
   uniform float uWind;
   uniform float uPhase;
+  uniform float uScroll;
   varying float vDepth;
   varying float vFold;
   const float PI = 3.141592653589793;
@@ -32,15 +34,15 @@ const vertex = /* glsl */ `
     w.z += abs(uVel) * sin(uv.y * PI) * sin(uv.x * PI) * -uSize.y * 0.18;
     // and a ripple runs across it
     w.z += uVel * sin(uv.x * PI * 2.0 + uv.y * 3.0 + uTime * 6.0) * uSize.y * 0.05;
-    // flag in the wind: waves travel from the fixed left edge to the free right edge
-    float loose = mix(0.22, 1.0, smoothstep(0.0, 1.0, uv.x));
-    float gust = uWind * (0.85 + 0.25 * sin(uTime * 0.8 + uPhase));
-    float ph = uv.x * 7.5 + uv.y * 1.3 - uTime * 3.4 + uPhase;
-    float flag = sin(ph) * 0.75 + sin(ph * 1.7 + 1.1) * 0.25;
-    w.z += flag * loose * gust * uSize.y * 0.12;
-    w.y += flag * loose * gust * uSize.y * 0.034;
-    w.x += sin(ph * 0.6) * loose * gust * uSize.x * 0.008;
-    vFold = (cos(ph) * 0.75 + cos(ph * 1.7 + 1.1) * 0.42) * loose * gust;
+    // one wave for the whole page: it is worked out from the point's place on the page,
+    // not on its own image, so every image rides the same swell like one big sheet
+    vec2 pg = vec2(w.x, uScroll + uView.y * 0.5 - w.y) / uView.y;
+    float gust = uWind * (0.85 + 0.2 * sin(uTime * 0.5));
+    float ph = pg.x * 3.6 + pg.y * 2.4 - uTime * 1.5;
+    float flag = sin(ph) * 0.7 + sin(ph * 1.9 - pg.y * 1.3 + 0.8) * 0.3;
+    w.z += flag * gust * uView.y * 0.06;
+    w.y += flag * gust * uView.y * 0.012;
+    vFold = (cos(ph) * 0.7 + cos(ph * 1.9 - pg.y * 1.3 + 0.8) * 0.57) * gust;
     vDepth = w.z;
     // perspective would drag far sheets toward mid-screen (over other cards' titles): keep them on their card
     vec4 c = modelMatrix * vec4(0.0, 0.0, 0.0, 1.0);
@@ -144,7 +146,7 @@ export function WaveGallery({ children }) {
         premultipliedAlpha: false,
         uniforms: {
           uTex: { value: null }, uVel: { value: 0 }, uTime: { value: 0 }, uSize: { value: new THREE.Vector2(1, 1) },
-          uView: { value: new THREE.Vector2(1, 1) }, uAspect: { value: 1 }, uHover: { value: 0 }, uRadius: { value: RADIUS }, uShade: { value: 0 }, uWind: { value: 0 }, uPhase: { value: (seq++) * 1.7 },
+          uView: { value: new THREE.Vector2(1, 1) }, uAspect: { value: 1 }, uHover: { value: 0 }, uRadius: { value: RADIUS }, uShade: { value: 0 }, uWind: { value: 0 }, uPhase: { value: (seq++) * 1.7 }, uScroll: { value: 0 },
         },
       })
       const mesh = new THREE.Mesh(geo, mat)
@@ -221,6 +223,7 @@ export function WaveGallery({ children }) {
         u.uHover.value = it.h
         u.uSize.value.set(r.width, r.height)
         u.uView.value.set(W, H)
+        u.uScroll.value = y
         u.uShade.value = away * 0.35
       })
       if (any || canvas.dataset.drawn) renderer.render(scene, camera)
