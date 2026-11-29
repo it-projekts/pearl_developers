@@ -69,14 +69,16 @@ export default function ValuesDeck() {
         const col = i % cols, row = Math.floor(i / cols), rows = Math.ceil(n / cols)
         const fx = (col - (cols - 1) / 2) * (w + gap), fy = (row - (rows - 1) / 2) * (h + gap)
         const x = mix(mix(c * 5, c * w * (cols > 2 ? 0.62 : 0.34), s1), fx, s2)
-        const y = mix(mix(-i * 3, Math.abs(c) * w * 0.09, s1), fy, s2)
+        const y = mix(mix(-i * 3, Math.abs(c) * w * 0.09 - w * 0.07, s1), fy, s2)
         const rz = mix(mix(c * 2.5, c * 9, s1), 0, s2)
         // cards turn a little toward the middle once laid out, like a hand held open
         const ry = 180 * flip + (cols > 2 ? -c * 7 * s2 : 0)
         const lift = Math.sin(flip * Math.PI) * w * 0.35
+        // the stack and the fan are shown larger, then settle to row size
+        const grow = cols > 2 ? mix(1.06, 1, s2) : mix(1.04, 1, s2)
         el.style.width = `${w}px`
         el.style.height = `${h}px`
-        el.style.transform = `translate3d(${x - w / 2}px, ${y - h / 2}px, ${lift}px) rotateZ(${rz}deg) rotateY(${ry}deg)`
+        el.style.transform = `translate3d(${x - w / 2}px, ${y - h / 2}px, ${lift}px) rotateZ(${rz}deg) rotateY(${ry}deg) scale(${grow})`
         el.style.zIndex = String(flip > 0.5 ? 10 + i : 10 - i)
         el.toggleAttribute('inert', flip < 0.5)
       })
@@ -87,7 +89,7 @@ export default function ValuesDeck() {
       const gap = cols > 2 ? Math.min(28, r.width * 0.02) : 12
       const rows = Math.ceil(n / cols)
       const ratio = 1.42
-      const w = Math.max(120, Math.min(300, (r.width - gap * (cols - 1)) / cols, (r.height - gap * (rows - 1)) / rows / ratio))
+      const w = Math.max(120, Math.min(380, (r.width - gap * (cols - 1)) / cols, (r.height - gap * (rows - 1)) / rows / ratio / (cols > 2 ? 1.3 : 1)))
       size = { w, h: w * ratio, gap, cols }
       place(still ? 1 : scrollYProgress.get())
     }
