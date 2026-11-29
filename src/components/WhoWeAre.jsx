@@ -1,5 +1,14 @@
 import { useEffect, useRef } from 'react'
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
+import { LineIcon } from './MenuIcons.jsx'
+
+// Two rings of words circle the laptop while it is open:
+// what we make on the inner ring (anticlockwise), who we make it for on the outer ring (clockwise)
+const RINGS = [
+  { dir: -1, speed: 0.12, rx: 0.36, ry: 0.27, items: [['code', 'Custom software'], ['phone', 'Mobile apps'], ['spark', 'AI tools'], ['globe', 'Websites'], ['chat', 'Chatbots'], ['layers', 'Web systems']] },
+  { dir: 1, speed: 0.07, rx: 0.49, ry: 0.42, items: [['coins', 'SACCOs'], ['cap', 'Schools'], ['heart', 'Hospitals'], ['bed', 'Hotels'], ['briefcase', 'Businesses'], ['bank', 'NGOs'], ['sprout', 'Farms'], ['cart', 'Shops'], ['truck', 'Transport'], ['house', 'Real estate']] },
+]
+const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
 
 // Each line lights up word by word over its own stretch of the scroll (0 to 1)
 const LINES = [
@@ -16,6 +25,7 @@ function Word({ children, progress, from, to, still }) {
 export default function WhoWeAre() {
   const section = useRef(null)
   const art = useRef(null)
+  const orbit = useRef(null)
   const still = useReducedMotion()
   const { scrollYProgress } = useScroll({ target: section, offset: ['start 0.55', 'end end'] })
 
@@ -29,6 +39,7 @@ export default function WhoWeAre() {
         if (dead || !art.current) return
         // a fresh canvas each time: a disposed WebGL canvas cannot be reused
         const el = document.createElement('canvas')
+        el.className = 'who__gl'
         art.current.appendChild(el)
         try {
           const end = startLaptop(el, () => scrollYProgress.get(), still)
@@ -40,6 +51,40 @@ export default function WhoWeAre() {
     }, { rootMargin: '600px' })
     io.observe(section.current)
     return () => { dead = true; io.disconnect(); stop?.() }
+  }, [scrollYProgress, still])
+
+  // place the words on their rings every frame while the section is on screen
+  useEffect(() => {
+    const box = orbit.current
+    const els = [...box.querySelectorAll('.who__tag')]
+    const rings = [...box.querySelectorAll('.who__ring')]
+    let raf = 0, t0 = performance.now()
+    const draw = (now) => {
+      const W = box.clientWidth, H = box.clientHeight
+      const time = still ? 0 : (now - t0) / 1000
+      const show = still ? 1 : smooth(0.3, 0.48, scrollYProgress.get()) * (1 - smooth(0.8, 0.9, scrollYProgress.get()))
+      rings.forEach((el) => { el.style.opacity = show })
+      let k = 0
+      RINGS.forEach((r) => r.items.forEach((_, i) => {
+        const el = els[k++]
+        const a = (i / r.items.length) * Math.PI * 2 + r.dir * time * r.speed + (r.dir > 0 ? 0.3 : 0)
+        const x = W / 2 + Math.cos(a) * W * r.rx * (W < 560 ? 0.8 : 1)
+        const y = H * 0.47 + Math.sin(a) * H * r.ry
+        // words at the back of the ring sit behind the laptop and look a little smaller
+        const front = Math.sin(a)
+        el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%) scale(${0.86 + 0.14 * (front + 1) / 2 + 0.08 * show})`
+        el.style.zIndex = front > -0.15 ? '2' : '0'
+        el.style.opacity = String((0.55 + 0.45 * (front + 1) / 2) * show)
+        el.style.visibility = show > 0.01 ? 'visible' : 'hidden'
+      }))
+      if (!still) raf = requestAnimationFrame(draw)
+    }
+    const io = new IntersectionObserver(([e]) => {
+      cancelAnimationFrame(raf)
+      if (e.isIntersecting) raf = requestAnimationFrame(draw)
+    })
+    io.observe(box)
+    return () => { cancelAnimationFrame(raf); io.disconnect() }
   }, [scrollYProgress, still])
 
   return (
@@ -58,7 +103,17 @@ export default function WhoWeAre() {
               )
             })}
           </div>
-          <div className="who__art" ref={art} aria-hidden="true" />
+          <div className="who__art" ref={art}>
+            <div className="who__orbit" ref={orbit}>
+              <span className="who__ring" style={{ '--rx': RINGS[0].rx, '--ry': RINGS[0].ry }} aria-hidden="true" />
+              <span className="who__ring" style={{ '--rx': RINGS[1].rx, '--ry': RINGS[1].ry }} aria-hidden="true" />
+              <ul aria-label="What we build, and who for">
+                {RINGS.flatMap((r) => r.items).map(([icon, label]) => (
+                  <li className="who__tag" key={label}><LineIcon name={icon} size={18} stroke={1.8} />{label}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
         </div>
       </div>
     </section>

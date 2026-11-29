@@ -1,5 +1,5 @@
 // 3D laptop for the home "Who we are" section: the lid opens, code fills the
-// screen, four small screens come out, then it all folds shut again.
+// screen, then it folds shut again. The words that circle it are HTML (WhoWeAre.jsx).
 // Everything is drawn in code, no model files.
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
@@ -62,47 +62,6 @@ function makeDisplay(logo) {
   return { tex, draw }
 }
 
-function screenTexture(kind, w, h) {
-  const c = document.createElement('canvas')
-  c.width = w
-  c.height = h
-  const x = c.getContext('2d')
-  const box = (a, b, W, H, r, f) => { x.fillStyle = f; x.beginPath(); x.roundRect(a, b, W, H, r); x.fill() }
-  box(0, 0, w, h, 44, kind === 'code' ? '#0c3038' : '#ffffff')
-  if (kind === 'code') {
-    ;['#ffd0e6', '#b6a5ea', '#9fe3d4'].forEach((f, i) => box(40 + i * 40, 36, 24, 24, 12, f))
-    const rows = [[0, 150, 220], [1, 120, 200], [2, 170, 110], [2, 90, 200], [1, 170, 90], [0, 60, 0]]
-    rows.forEach(([n, a, b], i) => {
-      box(40 + n * 44, 104 + i * 50, a, 22, 11, i % 2 ? '#b6a5ea' : '#9fe3d4')
-      if (b) box(56 + n * 44 + a, 104 + i * 50, b, 22, 11, '#ffffff')
-    })
-  } else if (kind === 'phone') {
-    box(0, 0, w, 210, 44, '#0b7f72')
-    box(0, 120, w, 90, 0, '#0b7f72')
-    box(36, 60, 110, 22, 11, '#9fe3d4')
-    box(36, 104, 190, 40, 14, '#fff')
-    ;['#b6a5ea', '#ffd0e6', '#9fe3d4', '#b6a5ea'].forEach((f, i) => {
-      box(36, 246 + i * 76, 54, 54, 18, f)
-      box(108, 254 + i * 76, 150, 16, 8, '#2f4a49')
-      box(108, 280 + i * 76, 90, 12, 6, '#bccdcb')
-    })
-  } else if (kind === 'chat') {
-    box(40, 44, 300, 84, 34, '#e2efed')
-    box(72, 78, 220, 16, 8, '#5a7270')
-    box(150, 152, 322, 118, 34, '#0b7f72')
-    box(184, 188, 250, 16, 8, '#fff')
-    box(184, 220, 180, 16, 8, '#bfe9e4')
-    box(40, 294, 180, 84, 34, '#e2efed')
-    ;[0, 1, 2].forEach((i) => box(84 + i * 36, 326, 20, 20, 10, '#0b7f72'))
-  } else {
-    box(40, 44, 170, 24, 12, '#2f4a49')
-    ;[90, 140, 110, 180, 150, 220].forEach((H, i) => box(44 + i * 74, 376 - H, 48, H, 14, i % 2 ? '#0b7f72' : '#b6a5ea'))
-    box(300, 36, 172, 60, 20, '#dff3f0')
-    box(324, 58, 110, 16, 8, '#0b7f72')
-  }
-  return asTexture(c)
-}
-
 export function startLaptop(canvas, getProgress, calm) {
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true })
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75))
@@ -155,23 +114,13 @@ export function startLaptop(canvas, getProgress, calm) {
   root.add(laptop)
 
   const trash = [display.tex, keys, badge, metal, black, glass, keyMat, baseGeo, lidGeo, bezelGeo, glassGeo, keyGeo]
-  const screens = [['code', 512, 420], ['phone', 290, 560], ['chat', 512, 420], ['chart', 512, 420]].map(([kind, w, h]) => {
-    const g = new THREE.PlaneGeometry(w / 420, h / 420)
-    const tex = screenTexture(kind, w, h)
-    const m = new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide, toneMapped: false, alphaTest: 0.05 })
-    trash.push(g, tex, m)
-    const mesh = new THREE.Mesh(g, m)
-    root.add(mesh)
-    return mesh
-  })
-
   const resize = () => {
     const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1
     renderer.setSize(w, h, false)
     camera.aspect = w / h
     // keep the whole scene in view on any shape of box
     const t = Math.tan((camera.fov * Math.PI) / 360)
-    const d = Math.max(2.3 / t, 2.55 / (t * camera.aspect))
+    const d = Math.max(1.9 / t, 2.05 / (t * camera.aspect))
     camera.position.set(0, d * 0.24, d)
     camera.lookAt(0, 0.2, 0)
     camera.updateProjectionMatrix()
@@ -196,20 +145,11 @@ export function startLaptop(canvas, getProgress, calm) {
     soft.y += (mouse.y - soft.y) * k
     // opens, holds, then folds shut at the end
     const open = smooth(0.04, 0.36, p) * (1 - smooth(0.86, 1, p))
-    const out = smooth(0.38, 0.62, p) * (1 - smooth(0.76, 0.9, p))
     display.draw(smooth(0.12, 0.5, p))
     lid.rotation.x = -open * 1.88
     laptop.rotation.y = -0.6 + p * 0.95
     laptop.rotation.x = 0.1 + (1 - open) * 0.28
     laptop.position.y = -0.1 - open * 0.75 + Math.sin(time * 0.9) * 0.04
-    screens.forEach((s, i) => {
-      const a = i * Math.PI * 0.5 + 0.75 + p * 2.4 + time * 0.06
-      const far = out * 2.15
-      s.position.set(Math.sin(a) * far, 0.3 + (0.25 - Math.cos(a) * 0.95) * out + Math.sin(time + i * 2) * 0.05 * out, Math.cos(a) * far * 0.75 + 0.2)
-      s.rotation.set(0, Math.sin(a) * 0.5, (i % 2 ? -0.06 : 0.06) * out)
-      s.scale.setScalar(Math.max(0.001, out * 0.72))
-      s.visible = out > 0.01
-    })
     root.rotation.set(soft.y * 0.18, soft.x * 0.4, 0)
     renderer.render(scene, camera)
   }
