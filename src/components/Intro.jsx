@@ -33,7 +33,6 @@ export default function Splash() {
             <span key={i} style={{ animationDelay: `${0.15 + i * 0.07}s` }}>{c === ' ' ? '\u00a0' : c}</span>
           ))}
         </div>
-        <i className="splash__line" />
       </div>
     </div>
   )
