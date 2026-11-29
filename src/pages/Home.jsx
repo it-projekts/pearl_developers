@@ -123,7 +123,7 @@ export default function Home() {
       <WhoWeAre />
 
       {/* Services */}
-      <section className="section section--paper" id="services">
+      <section className="section section--mint" id="services">
         <div className="container">
           <div className="section-head">
             <h2 className="h-1 svc-head">What we <span className="italic">do</span></h2>

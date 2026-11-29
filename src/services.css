@@ -13,3 +13,6 @@
 @media (hover: none) { .svc-row__drop { grid-template-rows: 1fr; } .svc-row__drop img { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .svc-row__drop, .svc-row__drop img { transition: none; } }
 .svc-row { row-gap: 0; }
+
+/* soft mint green, shared with the closing section */
+.section--mint { background: #e2f0ec; }
