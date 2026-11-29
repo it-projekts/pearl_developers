@@ -84,6 +84,7 @@ export default function ValuesDeck() {
       })
     }
     const measure = () => {
+      if (!deck.current) return // the page was left
       const r = deck.current.getBoundingClientRect()
       const cols = r.width < 640 ? 2 : 4
       const gap = cols > 2 ? Math.min(28, r.width * 0.02) : 12

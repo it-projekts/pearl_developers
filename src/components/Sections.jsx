@@ -163,7 +163,7 @@ export function SolutionsCatalog({ initial = 'all', compact = false }) {
           {shown.map((s) => (
             <motion.div key={s.title} layout initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95 }} transition={{ duration: 0.5, ease }}>
               {/* hovering (or tabbing to) a card flips it over to show what the system covers */}
-              <Link to={`/contact?topic=${encodeURIComponent(s.title)}`} className="sol-flip">
+              <Link to={`/contact?topic=${encodeURIComponent(s.title)}`} className="sol-flip" onClick={tapFlip}>
                 <span className="sol-flip__in">
                   <span className="sol-card sol-side">
                     <span className="sol-card__tag">{s.groupTitle}</span>
@@ -186,6 +186,18 @@ export function SolutionsCatalog({ initial = 'all', compact = false }) {
       {!shown.length && <p className="muted">No systems match “{q}”. Tell us what you need — we build custom too.</p>}
     </div>
   )
+}
+
+/* Phones cannot hover: the first tap flips a system card, a tap on the flipped card opens the form */
+let flipped = null
+function tapFlip(e) {
+  if (!window.matchMedia('(hover: none)').matches) return
+  const card = e.currentTarget
+  if (card.classList.contains('is-flipped')) return
+  e.preventDefault()
+  flipped?.classList.remove('is-flipped')
+  card.classList.add('is-flipped')
+  flipped = card
 }
 
 /* Home: a card title types itself out when the card comes into view */

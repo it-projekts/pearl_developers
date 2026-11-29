@@ -47,18 +47,6 @@
   .side-rail__tip { display: none; }
 }
 
-/* Footer wordmark: full-width bold word, video visible only inside the letters */
-.footer__giant {
-  position: relative; overflow: visible; color: inherit; letter-spacing: 0; line-height: 0;
-  margin: 60px calc(50% - 50vw + 16px) 26px; font-size: 0;
-}
-.fw__defs { position: absolute; width: 0; height: 0; }
-.fw__word { font-family: 'Archivo Black', 'Arial Black', sans-serif; }
-.fw__video {
-  display: block; width: 100%; aspect-ratio: 1000 / 70; object-fit: cover;
-  clip-path: url(#fw-clip); -webkit-clip-path: url(#fw-clip);
-}
-
 /* Mega-menu icons */
 .mega__icon { color: var(--ink); }
 .mega__icon svg { display: block; }

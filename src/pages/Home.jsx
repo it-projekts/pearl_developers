@@ -2,7 +2,7 @@ import { Suspense, lazy, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, useScroll, useTransform } from 'framer-motion'
 import { Arrow, ease } from '../components/ui.jsx'
-import { BigCTA, Marquee, Process, ServicesIndex, SolutionsCatalog, Testimonials } from '../components/Sections.jsx'
+import { BigCTA, Marquee, ServicesIndex, SolutionsCatalog, Testimonials } from '../components/Sections.jsx'
 import { Typed, useSplashDone, useTypedLines } from '../components/Intro.jsx'
 import ValuesDeck from '../components/ValuesDeck.jsx'
 import WhoWeAre from '../components/WhoWeAre.jsx'
@@ -142,17 +142,6 @@ export default function Home() {
           <div style={{ marginTop: 40 }}>
             <Link to="/solutions" className="btn btn--iri">Browse all solutions <Arrow dir="right" /></Link>
           </div>
-        </div>
-      </section>
-
-      {/* Process */}
-      <section className="section">
-        <div className="container">
-          <div className="section-head">
-            <h2 className="h-1">How we <span className="italic">work</span></h2>
-            <p className="lead">A clear, collaborative process with weekly demos — so you always know where your project stands.</p>
-          </div>
-          <Process />
         </div>
       </section>
 

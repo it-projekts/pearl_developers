@@ -26,5 +26,5 @@
 @media (hover: hover) {
   .sol-flip:hover .sol-flip__in { transform: rotateY(180deg); }
 }
-.sol-flip:focus-visible .sol-flip__in { transform: rotateY(180deg); }
+.sol-flip:focus-visible .sol-flip__in, .sol-flip.is-flipped .sol-flip__in { transform: rotateY(180deg); }
 @media (prefers-reduced-motion: reduce) { .sol-flip__in { transition: none; } }
