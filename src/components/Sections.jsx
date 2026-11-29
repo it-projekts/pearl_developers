@@ -175,7 +175,7 @@ export function SolutionsCatalog({ initial = 'all', compact = false }) {
                   <span className="sol-side sol-back" aria-hidden="true">
                     <b>{s.title}</b>
                     <ul>{(solutionPoints[s.title] || []).map((t) => <li key={t}>{t}</li>)}</ul>
-                    <em>Ask about this system <Arrow dir="right" size={16} /></em>
+                    <em>View demo <Arrow dir="right" size={16} /></em>
                   </span>
                 </span>
               </Link>

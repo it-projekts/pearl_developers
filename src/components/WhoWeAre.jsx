@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
 import { LineIcon } from './MenuIcons.jsx'
-import TextRing from './TextRing.jsx'
 
 // Two rings of words circle the laptop while it is open:
 // what we make on the inner ring (anticlockwise), who we make it for on the outer ring (clockwise)
@@ -95,8 +94,7 @@ export default function WhoWeAre() {
       <div className="who__stage">
         <div className="who__inner">
           <div className="who__text">
-            <h2 id="who-title" className="sr">What we do?</h2>
-            <TextRing text="WHAT WE DO?" />
+            <h2 id="who-title">What we do?</h2>
             {LINES.map(([text, a, b]) => {
               const words = text.split(' ')
               const step = (b - a) / words.length
