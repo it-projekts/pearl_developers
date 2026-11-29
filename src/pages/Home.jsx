@@ -136,10 +136,7 @@ export default function Home() {
       <section className="section section--night">
         <div className="container">
           <div className="section-head">
-            <div>
-              <span className="eyebrow">Ready to deploy</span>
-              <h2 className="h-1" style={{ marginTop: 20 }}>{solutionCount}+ systems, <span className="italic iri-text">ready</span> to shine</h2>
-            </div>
+            <h2 className="h-1">{solutionCount}+ systems</h2>
             <p className="lead" style={{ color: '#b5acb0' }}>
               Battle‑tested platforms we have already built — SACCOs, schools, hospitals, hotels, POS, ERP and more — customised to your brand and workflow in weeks, not months.
             </p>
