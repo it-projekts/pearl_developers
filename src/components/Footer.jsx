@@ -9,7 +9,7 @@ export default function Footer() {
       <div className="container">
         <div className="footer__top">
           <div>
-            <Logo />
+            <Logo light />
             <div className="footer__contact">
               <a href={`mailto:${company.email}`}>✉&nbsp; {company.email}</a>
               <a href={`tel:${company.phone.replace(/\s/g, '')}`}>☏&nbsp; {company.phone}</a>
