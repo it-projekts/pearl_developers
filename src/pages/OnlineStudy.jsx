@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { company } from '../data/site.js'
+import { BookAndQueue, LiveNow } from '../components/StudyLive.jsx'
 import { courses, courseCats } from '../data/courses.js'
 import { lessonPath, loadLessons, readyText, when, whatsapp } from '../lib/lessons.js'
 
@@ -68,6 +69,13 @@ export default function OnlineStudy() {
               </>
             )}
           </div>
+        </div>
+      </section>
+
+      <section className="os-now">
+        <div className="container os-now__grid">
+          <LiveNow />
+          <BookAndQueue />
         </div>
       </section>
 

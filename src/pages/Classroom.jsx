@@ -195,7 +195,13 @@ export default function Classroom() {
       setBusy(false)
     }
   }
-  const leave = () => { setLive(null); setNote('') }
+  const [ended, setEnded] = useState(false)
+  const leave = useCallback((why) => { setLive(null); setNote(''); setEnded(why === 'ended') }, [])
+  // tutor only: close the class for everyone
+  const endClass = useCallback(async () => {
+    const r = await askPass({ end: true, room, host: tutorKey() }).catch(() => ({ ok: false }))
+    return r.ok
+  }, [room])
   // stable handlers so the live room is not rebuilt when this page redraws
   const [note, setNote] = useState('')
   const roomError = useCallback((e) => {
@@ -235,7 +241,7 @@ export default function Classroom() {
           {note && <p className="os-err os-note" role="status">{note}</p>}
           {live.tutor && <InvitePanel room={room} title={title} start={start} mins={mins} />}
           <Suspense fallback={<div className="os-room os-room--wait"><p role="status">Opening the classroom…</p></div>}>
-            <LiveRoom url={live.url} token={live.token} mic={micOn} cam={camOn} onLeave={leave} onError={roomError} onDevice={deviceError} />
+            <LiveRoom url={live.url} token={live.token} mic={micOn} cam={camOn} tutor={live.tutor} onEnd={endClass} onLeave={leave} onError={roomError} onDevice={deviceError} />
           </Suspense>
           </>
         ) : (
@@ -244,7 +250,7 @@ export default function Classroom() {
               <video ref={video} muted playsInline className={state === 'on' && cam ? '' : 'is-off'} />
               {state !== 'on' && (
                 <div className="os-screen__msg">
-                  <p role="status">{state === 'error' ? msg : state === 'asking' ? 'Choose Allow when your browser asks.' : joined ? 'You left the lesson. Turn your camera on to join again.' : 'See and hear yourself before you join.'}</p>
+                  <p role="status">{state === 'error' ? msg : state === 'asking' ? 'Choose Allow when your browser asks.' : ended ? 'The class has ended. Thank you for joining!' : joined ? 'You left the lesson. Press Join lesson to go back in.' : 'See and hear yourself before you join.'}</p>
                   {state !== 'asking' && <button type="button" className="os-btn os-btn--white" onClick={turnOn}>{state === 'error' ? 'Try again' : 'Turn on camera and microphone'}</button>}
                 </div>
               )}

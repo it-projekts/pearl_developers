@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { courses, courseBySlug } from '../data/courses.js'
 import { askPass, downloadIcs, googleUrl, inviteText, length, lessonPath, lessonUrl, loadLessons, newRoom, saveLessons, saveTutorKey, tutorKey, when } from '../lib/lessons.js'
@@ -83,6 +83,49 @@ export default function ScheduleLesson() {
   return <TutorPlanner onOut={() => { saveTutorKey(''); setTutor(false) }} />
 }
 
+// The booking queue, with each student's WhatsApp number (tutor only)
+function TutorQueue({ onUse }) {
+  const [list, setList] = useState(null)
+  const [err, setErr] = useState('')
+  const call = (body) => fetch('/api/bookings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ host: tutorKey(), ...body }) })
+    .then(async (r) => ({ ok: r.ok, status: r.status, ...(await r.json().catch(() => ({}))) }))
+  const load = useCallback(() => {
+    call({ action: 'list' }).then((r) => {
+      if (!r.ok) { setErr(r.error || 'Could not load the queue.'); setList([]); return }
+      setErr('')
+      setList(r.queue || [])
+    }).catch(() => { setErr('Could not load the queue.'); setList([]) })
+  }, [])
+  useEffect(() => { load() }, [load])
+  const remove = async (b) => {
+    if (!window.confirm(`Remove ${b.name} from the queue?`)) return
+    await call({ action: 'remove', id: b.id })
+    load()
+  }
+  const hello = (b) => `Hello ${b.name.split(' ')[0]}, this is Pearl Developers about your ${b.course} class.`
+  return (
+    <div className="os-card os-tq">
+      <div className="os-tq__head"><h2>Booking queue</h2><button type="button" className="os-btn os-btn--plain" onClick={load}>Refresh</button></div>
+      {err && <p className="os-err" role="alert">{err}</p>}
+      {list === null ? <p className="os-hint">Loading…</p> : list.length ? (
+        <ol className="os-queue">
+          {list.map((b) => (
+            <li key={b.id}>
+              <b>{b.name} <small>{b.phone}</small></b>
+              <small>{b.course}{b.cls ? `, class ${b.cls}` : ''}{b.when ? `, ${b.when}` : ''}{b.note ? `. “${b.note}”` : ''}</small>
+              <div className="os-share">
+                <button type="button" className="os-chip" onClick={() => onUse(b)}>Use for this class</button>
+                <a className="os-chip os-chip--wa" href={`https://wa.me/${digits(b.phone)}?text=${encodeURIComponent(hello(b))}`} target="_blank" rel="noreferrer">WhatsApp</a>
+                <button type="button" className="os-chip" onClick={() => remove(b)}>Remove</button>
+              </div>
+            </li>
+          ))}
+        </ol>
+      ) : !err && <p className="os-hint">Nobody is waiting right now.</p>}
+    </div>
+  )
+}
+
 function TutorPlanner({ onOut }) {
   const [params] = useSearchParams()
   const nav = useNavigate()
@@ -104,6 +147,14 @@ function TutorPlanner({ onOut }) {
   const course = courseBySlug(slug)
   const sorted = [...lessons].sort((a, b) => new Date(a.start) - new Date(b.start))
 
+  // fill the class form from a booking and add that student to the participants
+  const applyBooking = (b) => {
+    const c = courses.find((x) => x.title === b.course)
+    const n = c && b.cls ? String(parseInt(b.cls, 10) || '') : ''
+    if (c) pick(c.slug, n && c.classes[Number(n) - 1] ? n : '')
+    if (!people.some((p) => p.contact === b.phone)) setPeople((list) => [...list, { name: b.name, contact: b.phone }])
+    document.querySelector('.os-sched')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
   const pick = (s, n) => {
     setSlug(s)
     setCls(n)
@@ -163,6 +214,7 @@ function TutorPlanner({ onOut }) {
       <div className="container">
         <Link to="/online_study" className="os-back">Back to courses</Link>
         <div className="os-tutor"><h1>Start a class</h1><button type="button" className="os-btn os-btn--plain" onClick={onOut}>Sign out</button></div>
+        <TutorQueue onUse={applyBooking} />
         <form className="os-sched" onSubmit={schedule} noValidate>
           <div className="os-card">
             <h2>Lesson details</h2>

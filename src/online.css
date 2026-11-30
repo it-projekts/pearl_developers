@@ -149,3 +149,52 @@ body:has(.os-hero) .header:not(.is-scrolled), body:has(.os-page) .header:not(.is
 .os-tutor { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px; }
 .os-tutor-link { margin-top: 40px; }
 .os-tutor-link a { color: var(--brand); font-weight: 700; }
+/* our bar inside a live class: raise hand, hands list, end class */
+.os-classbar { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; background: #0e3a40; border-bottom: 1px solid rgba(255, 255, 255, .08); }
+.os-cb-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 10px; background: rgba(255, 255, 255, .1); color: #fff; font: 600 14px var(--sans); }
+.os-cb-btn:hover { background: rgba(255, 255, 255, .18); }
+.os-cb-btn.is-on { background: #ffc069; color: #3b2500; }
+.os-cb-end { margin-left: auto; background: #c0392b; }
+.os-cb-end:hover { background: #a93226; }
+.os-cb-hands { color: #ffe27a; font: 600 14px var(--sans); }
+.os-cb-tip { flex-basis: 100%; margin: 4px 0 0; padding: 10px 12px; border-radius: 10px; background: #fff; color: var(--ink); font-size: 14px; line-height: 1.45; }
+.os-cb-tip button { margin-left: 8px; font-weight: 700; color: var(--brand); }
+.os-cb-btn:focus-visible, .os-cb-tip button:focus-visible { outline: 3px solid #ffc069; outline-offset: 2px; }
+/* phones: show the chat and control labels compactly, and give the call more room */
+@media (max-width: 699px) {
+  .os-room { height: calc(100svh - 110px); }
+  .os-cb-btn { min-height: 38px; padding: 0 10px; font-size: 13px; }
+  .os-room .lk-control-bar { flex-wrap: wrap; gap: 6px; padding: 8px; }
+  .os-room .lk-control-bar .lk-button { padding: 8px 10px; }
+}
+/* Study Online: live now, booking and queue */
+.os-now { padding: 50px 0 0; background: #f6faf9; }
+.os-now__grid { display: grid; gap: 20px; }
+.os-book { display: grid; gap: 20px; }
+.os-panel { min-width: 0; background: #fff; border-radius: 18px; padding: 24px; border: 1px solid #e2eceb; }
+.os-panel h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 16px; font: 700 22px var(--sans); }
+.os-panel label { display: grid; gap: 6px; font-weight: 500; font-size: 15px; min-width: 0; }
+.os-panel input, .os-panel select { width: 100%; min-width: 0; height: 50px; padding: 0 14px; border: 1.5px solid #8fa9a6; border-radius: 10px; background: #fff; font: 16px var(--sans); color: var(--ink); }
+.os-panel input:focus, .os-panel select:focus { outline: 3px solid rgba(11, 127, 114, .3); border-color: var(--brand); }
+.os-panel select:disabled { background: #eef3f2; color: var(--muted); }
+.os-dot { width: 10px; height: 10px; border-radius: 50%; background: #e0413b; box-shadow: 0 0 0 4px rgba(224, 65, 59, .18); }
+.os-live-list, .os-queue { margin: 0; padding: 0; list-style: none; }
+.os-live-list li, .os-queue li { display: grid; gap: 2px; padding: 12px 0; border-top: 1px solid #e6efed; }
+.os-live-list li:first-child, .os-queue li:first-child { border-top: 0; padding-top: 0; }
+.os-live-list small, .os-queue small { color: var(--muted); font-size: 14.5px; }
+.os-queue { counter-reset: q; }
+.os-queue li { counter-increment: q; grid-template-columns: 34px 1fr; }
+.os-queue li::before { content: counter(q); grid-row: span 2; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: #e2efed; color: #0a4f48; font-weight: 700; font-size: 13px; }
+.os-trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.os-done p { margin: 0 0 14px; line-height: 1.55; }
+@media (min-width: 900px) {
+  .os-now__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: start; }
+  .os-book { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: start; }
+}
+.os-tq { margin-bottom: 24px; }
+.os-tq__head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.os-tq__head h2 { margin: 0; }
+.os-tq .os-queue li { grid-template-columns: 34px minmax(0, 1fr); gap: 4px 0; }
+.os-tq .os-queue li > * { grid-column: 2; }
+.os-tq .os-queue li::before { grid-row: span 3; }
+.os-tq .os-queue b small { display: inline; margin-left: 6px; }
