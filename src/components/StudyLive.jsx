@@ -1,5 +1,6 @@
 // Study Online: classes running right now, booking a session, and the booking queue.
 import { useCallback, useEffect, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { company } from '../data/site.js'
 import { courses, courseBySlug } from '../data/courses.js'
 import { length, readyText, whatsapp } from '../lib/lessons.js'
@@ -11,6 +12,19 @@ const ago = (iso) => {
 
 export function LiveNow() {
   const [list, setList] = useState(null)
+  const [code, setCode] = useState('')
+  const [codeErr, setCodeErr] = useState('')
+  const nav = useNavigate()
+  // join with a pasted class link, or with the short class code the tutor shares
+  const joinByCode = (e) => {
+    e.preventDefault()
+    const v = code.trim()
+    const i = v.indexOf('/online_study/class/')
+    if (i >= 0) return nav(v.slice(i))
+    const c = (list || []).find((x) => x.code === v.toLowerCase() || x.path.includes(`/${v.toLowerCase()}#`))
+    if (c) return nav(c.path)
+    setCodeErr(v ? 'No class with that code is running right now. Check the code, or ask your tutor for the link.' : 'Type the class code or paste the link.')
+  }
   useEffect(() => {
     let dead = false
     const load = () => fetch('/api/classes').then((r) => r.json()).then((d) => { if (!dead) setList(d.classes || []) }).catch(() => { if (!dead) setList([]) })
@@ -25,13 +39,22 @@ export function LiveNow() {
         : list.length ? (
           <ul className="os-live-list">
             {list.map((c, i) => (
-              <li key={i}>
-                <b>{c.title}</b>
-                <small>{c.startedAt ? ago(c.startedAt) : 'in progress'}{c.mins ? `, ${length(c.mins)} class` : ''}, {c.seatsLeft ? `${c.seatsLeft} ${c.seatsLeft === 1 ? 'place' : 'places'} left` : 'full'}</small>
+              <li key={i} className="os-live-item">
+                <span>
+                  <b>{c.title}</b>
+                  <small>{c.startedAt ? ago(c.startedAt) : 'in progress'}{c.mins ? `, ${length(c.mins)} class` : ''}, {c.seatsLeft ? `${c.seatsLeft} ${c.seatsLeft === 1 ? 'place' : 'places'} left` : 'full'}</small>
+                </span>
+                {c.seatsLeft ? <Link className="os-btn os-btn--brand os-btn--sm" to={c.path}>Join</Link> : <span className="os-full">Full</span>}
               </li>
             ))}
           </ul>
-        ) : <p className="os-hint">No class is running right now. Book a session below and we will message you on WhatsApp when yours starts.</p>}
+        ) : <p className="os-hint">No class is running right now. Book a session and we will message you when yours starts.</p>}
+      <form className="os-code" onSubmit={joinByCode}>
+        <label>Join with a link or code
+          <span><input value={code} maxLength={200} placeholder="Class code or link" onChange={(e) => { setCode(e.target.value); setCodeErr('') }} /><button type="submit" className="os-btn os-btn--soft os-btn--sm">Join</button></span>
+        </label>
+        {codeErr && <p className="os-err" role="alert">{codeErr}</p>}
+      </form>
     </div>
   )
 }

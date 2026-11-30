@@ -1,5 +1,5 @@
 // Vercel function: the classes running right now, for the "Live now" list on Study Online.
-// Shows topic, start time and free places only, never the join link.
+// Each class comes with its join link and short code, so visitors can join from "Live now".
 import { MAX_PEOPLE, ROOM, live } from './_shared.js'
 
 export default async function handler(req, res) {
@@ -14,7 +14,9 @@ export default async function handler(req, res) {
       .map((r) => {
         let m = {}
         try { m = JSON.parse(r.metadata || '{}') } catch { /* no details */ }
-        return { title: m.title || 'Online class', mins: m.mins || 0, startedAt: m.startedAt || null, seatsLeft: Math.max(0, MAX_PEOPLE - 1 - r.numParticipants) }
+        const title = m.title || 'Online class'
+        const path = `/online_study/class/${r.name}#${new URLSearchParams({ t: title, m: String(m.mins || 0) })}`
+        return { title, mins: m.mins || 0, startedAt: m.startedAt || null, seatsLeft: Math.max(0, MAX_PEOPLE - 1 - r.numParticipants), path, code: r.name.split('-').pop() }
       })
       .sort((a, b) => String(a.startedAt).localeCompare(String(b.startedAt)))
     return res.status(200).json({ classes })

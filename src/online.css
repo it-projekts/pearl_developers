@@ -198,3 +198,15 @@ body:has(.os-hero) .header:not(.is-scrolled), body:has(.os-page) .header:not(.is
 .os-tq .os-queue li > * { grid-column: 2; }
 .os-tq .os-queue li::before { grid-row: span 3; }
 .os-tq .os-queue b small { display: inline; margin-left: 6px; }
+.os-joinbox { display: grid; gap: 12px; padding-bottom: 18px; margin-bottom: 4px; border-bottom: 1px solid #e6efed; }
+.os-joinbox h2 { margin: 0; }
+.os-live-item { grid-template-columns: minmax(0, 1fr) auto !important; align-items: center; gap: 12px !important; }
+.os-live-item > span { display: grid; gap: 2px; min-width: 0; }
+.os-btn--sm { min-height: 40px; padding: 0 16px; font-size: 15px; }
+.os-full { color: var(--muted); font-weight: 600; }
+.os-code { margin-top: 18px; padding-top: 16px; border-top: 1px solid #e6efed; }
+.os-code label > span { display: flex; gap: 8px; }
+.os-code input { flex: 1; }
+.os-code .os-err { margin: 8px 0 0; }
+.os-code-tag { display: inline-block; margin-top: 8px; font-size: 14px; }
+.os-code-tag b { letter-spacing: .06em; }

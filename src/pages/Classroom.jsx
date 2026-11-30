@@ -35,10 +35,12 @@ async function openDevices() {
 }
 
 // Shown to the tutor during a class: the join link, ready to send on WhatsApp
-function InvitePanel({ room, title, start, mins }) {
+function InvitePanel({ room, title, start, mins, before }) {
   const [copied, setCopied] = useState(false)
   const lesson = { room, title, start: start || new Date().toISOString(), mins }
-  const people = (loadLessons().find((l) => l.room === room)?.people || []).filter((p) => !/@/.test(p.contact))
+  const everyone = loadLessons().find((l) => l.room === room)?.people || []
+  const people = everyone.filter((p) => !/@/.test(p.contact))
+  const mails = everyone.filter((p) => /@/.test(p.contact)).map((p) => p.contact)
   const text = startedText(lesson)
   const digits = (v) => { const d = v.replace(/D/g, ''); return d.startsWith('0') ? `256${d.slice(1)}` : d }
   const copy = async () => {
@@ -48,12 +50,14 @@ function InvitePanel({ room, title, start, mins }) {
   return (
     <div className="os-invite">
       <div>
-        <b>Your class is live.</b> Students join with this link while it runs (up to 5 people).
+        {before ? <><b>Your class link.</b> Press “Start and join the class” below, then send this link. Students can join while the class runs (up to 5 people).</> : <><b>Your class is live.</b> Students join with this link while it runs (up to 5 people).</>}
         <code>{lessonUrl(lesson)}</code>
+        <span className="os-code-tag">Class code: <b>{room.split('-').pop()}</b></span>
       </div>
       <div className="os-share">
         <button type="button" className="os-chip" onClick={copy}>{copied ? 'Link copied' : 'Copy link'}</button>
         <a className="os-chip os-chip--wa" href={whatsapp('', text)} target="_blank" rel="noreferrer">Notify on WhatsApp</a>
+        <a className="os-chip" href={`mailto:${mails.map(encodeURIComponent).join(',')}?subject=${encodeURIComponent(`Online class: ${title}`)}&body=${encodeURIComponent(text)}`}>{mails.length ? `Email ${mails.length} ${mails.length === 1 ? 'person' : 'people'}` : 'Notify by email'}</a>
         {people.map((p) => <a key={p.contact} className="os-chip" href={whatsapp(digits(p.contact), text)} target="_blank" rel="noreferrer">WhatsApp {p.name}</a>)}
       </div>
     </div>
@@ -85,6 +89,7 @@ export default function Classroom() {
   const [quality, setQuality] = useState('')
   const [live, setLive] = useState(null) // { url, token } once the join pass arrives
   const [busy, setBusy] = useState(false)
+  const tutor = Boolean(tutorKey()) // this device is signed in as the tutor
   const [waiting, setWaiting] = useState(false) // a student arrived before the tutor started the class
 
   const stop = useCallback(() => {
@@ -181,7 +186,7 @@ export default function Classroom() {
     setMsg('')
     try {
       const host = tutorKey()
-      const data = await askPass({ room, name: name.trim() || (host ? 'Tutor' : 'Guest'), host: host || undefined })
+      const data = await askPass({ room, name: name.trim() || (host ? 'Tutor' : 'Guest'), host: host || undefined, title, mins }) // topic and length show in Live now
       setWaiting(Boolean(data.waiting))
       if (data.status === 401 && host) saveTutorKey('') // a changed passcode: ask for it again on the start page
       if (!data.ok || !data.token) throw new Error(data.error || 'The live classroom is not available right now.')
@@ -236,6 +241,7 @@ export default function Classroom() {
         <Link to="/online_study" className="os-back">Back to courses</Link>
         <h1>{title}</h1>
         {start && <p className="os-when">{when(start)}, {length(mins)}</p>}
+        {tutor && !live && !testOnly && <InvitePanel room={room} title={title} start={start} mins={mins} before />}
         {live ? (
           <>
           {note && <p className="os-err os-note" role="status">{note}</p>}
@@ -258,6 +264,16 @@ export default function Classroom() {
               {state === 'on' && cam && quality && <span className="os-quality">{quality}</span>}
             </div>
             <div className="os-card os-checks">
+              {!testOnly && (
+                <div className="os-joinbox">
+                  <h2>{tutor ? 'Start the class' : 'Join the class'}</h2>
+                  <label>Your name<input value={name} maxLength={50} autoComplete="name" onChange={(e) => setName(e.target.value)} /></label>
+                  {msg && state !== 'on' && state !== 'error' && <p className="os-err" role="alert">{msg}</p>}
+                  <button type="button" className="os-btn os-btn--brand" onClick={join} disabled={busy}>{busy ? 'Joining…' : tutor ? 'Start and join the class' : 'Join lesson'}</button>
+                  {waiting && <a className="os-btn os-btn--soft" href={whatsapp(company.whatsapp, readyText(title))} target="_blank" rel="noreferrer">Tell the tutor I'm ready</a>}
+                  <p className="os-hint">Inside the class: raise your hand, share your screen, chat{tutor ? ' and end the class' : ''} from the bars above and below the video. Up to 5 people.</p>
+                </div>
+              )}
               <h2>Check your setup</h2>
               {state === 'on' && (
                 <>
@@ -270,15 +286,6 @@ export default function Classroom() {
                 </>
               )}
               <button type="button" className="os-btn os-btn--soft" onClick={chime}>Play test sound</button>
-              {!testOnly && (
-                <>
-                  <label>Your name<input value={name} maxLength={50} autoComplete="name" onChange={(e) => setName(e.target.value)} /></label>
-                  {msg && state !== 'on' && state !== 'error' && <p className="os-err" role="alert">{msg}</p>}
-                  <button type="button" className="os-btn os-btn--brand" onClick={join} disabled={busy}>{busy ? 'Joining…' : 'Join lesson'}</button>
-                  {waiting && <a className="os-btn os-btn--soft" href={whatsapp(company.whatsapp, readyText(title))} target="_blank" rel="noreferrer">Tell the tutor I'm ready</a>}
-                  <p className="os-hint">Up to 5 people. Once you are in, use the buttons at the bottom for your microphone, camera, screen sharing and chat.</p>
-                </>
-              )}
               <details className="os-tips">
                 <summary>For a clear picture and sound</summary>
                 <ul>
