@@ -57,5 +57,17 @@ export const courses = [
   c('cctv-iot', 'CCTV and IoT', 'Networks & Security', 'Intermediate', 'Plan camera systems and connect smart devices.', 'IP cameras, Arduino',
     ['Camera types and site planning', 'Recorders, storage and remote viewing', 'Arduino basics', 'Sensors and alerts', 'Project: a connected alarm']),
 ]
+
+// Course fees in Uganda shillings (UGX). Change any amount here; courses not listed show "Ask for the fee".
+export const fees = {
+  'computer-basics': 100000, 'microsoft-office': 150000, 'email-online-tools': 100000, 'advanced-excel': 250000,
+  'programming-python': 300000, 'web-design': 250000, 'javascript-react': 400000, 'backend-apis': 450000,
+  'mobile-apps': 450000, wordpress: 200000, 'git-github': 150000,
+  'databases-sql': 250000, 'data-analysis': 350000, 'ai-tools': 150000, 'machine-learning': 500000,
+  'graphic-design': 250000, 'ui-ux': 350000, 'video-editing': 200000, 'digital-marketing': 200000,
+  'computer-networking': 300000, cybersecurity: 350000, 'linux-cloud': 400000, 'computer-repair': 250000, 'cctv-iot': 400000,
+}
+export const feeText = (slug) => (fees[slug] ? `UGX ${fees[slug].toLocaleString('en-US')}` : 'Ask for the fee')
+
 export const courseCats = ['All', ...new Set(courses.map((x) => x.cat))]
 export const courseBySlug = (slug) => courses.find((x) => x.slug === slug)

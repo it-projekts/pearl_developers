@@ -115,7 +115,7 @@
   .os-hero__grid { grid-template-columns: 1fr 360px; padding-right: 60px; }
   .os-sched { grid-template-columns: 1.4fr 1fr; }
   .os-lobby { grid-template-columns: 1.7fr 1fr; }
-  .os-course summary { grid-template-columns: 1fr 120px 100px 24px; }
+  .os-course summary { grid-template-columns: 1fr 140px 100px 24px; }
   .os-course summary > span, .os-course summary em, .os-course summary i { grid-column: auto; grid-row: auto; }
   .os-course__in { grid-template-columns: 1fr 260px; }
   .os-faq dl { grid-template-columns: 1fr 1fr; }
@@ -214,3 +214,4 @@ body:has(.os-hero) .header:not(.is-scrolled), body:has(.os-page) .header:not(.is
 .os-asTutor button { color: var(--brand); font-weight: 700; text-decoration: underline; }
 /* keep the floating help button off the class controls */
 body:has(.os-room) .float-chat { display: none; }
+.os-course em.os-fee { color: var(--ink); font-weight: 700; white-space: nowrap; }
