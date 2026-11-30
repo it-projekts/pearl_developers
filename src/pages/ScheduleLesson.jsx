@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { company } from '../data/site.js'
 import { courses, courseBySlug } from '../data/courses.js'
-import { downloadIcs, googleUrl, inviteText, length, lessonPath, lessonUrl, loadLessons, newRoom, saveLessons, when } from '../lib/lessons.js'
+import { askPass, downloadIcs, googleUrl, inviteText, length, lessonPath, lessonUrl, loadLessons, newRoom, saveLessons, saveTutorKey, tutorKey, when } from '../lib/lessons.js'
 
 const pad = (n) => String(n).padStart(2, '0')
 const local = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
@@ -35,7 +34,6 @@ function Share({ l }) {
   return (
     <div className="os-share">
       <button type="button" className="os-chip" onClick={copy}>{copied ? 'Link copied' : 'Copy link'}</button>
-      <a className="os-chip" href={wa(company.whatsapp, `Please confirm a tutor for this lesson.\n\n${inviteText(l)}`)} target="_blank" rel="noreferrer">Ask our team to confirm</a>
       <a className="os-chip" href={wa('', inviteText(l))} target="_blank" rel="noreferrer">Share on WhatsApp</a>
       <a className="os-chip" href={`mailto:${mails.map(encodeURIComponent).join(',')}?subject=${encodeURIComponent(l.title)}&body=${encodeURIComponent(inviteText(l))}`}>{mails.length ? `Email ${mails.length} ${mails.length === 1 ? 'person' : 'people'}` : 'Email invite'}</a>
       {l.people.filter((p) => !isMail(p.contact)).map((p) => (
@@ -47,7 +45,45 @@ function Share({ l }) {
   )
 }
 
+// Only the tutor starts classes: this page asks for the tutor passcode once on this device
+function TutorGate({ onIn }) {
+  const [code, setCode] = useState('')
+  const [err, setErr] = useState('')
+  const [busy, setBusy] = useState(false)
+  const check = async (e) => {
+    e.preventDefault()
+    setBusy(true)
+    setErr('')
+    const r = await askPass({ check: true, host: code.trim() }).catch(() => ({ ok: false, error: 'Could not reach the server. Check your connection.' }))
+    setBusy(false)
+    if (!r.ok) return setErr(r.error || 'That passcode is not right.')
+    saveTutorKey(code.trim())
+    onIn()
+  }
+  return (
+    <section className="os-page">
+      <div className="container">
+        <Link to="/online_study" className="os-back">Back to courses</Link>
+        <h1>Tutor sign in</h1>
+        <form className="os-card os-gate" onSubmit={check}>
+          <p>Only the tutor starts online classes. Students tell you on WhatsApp when they are ready, and you send them the link once the class has started.</p>
+          <label>Tutor passcode<input type="password" value={code} autoComplete="current-password" onChange={(e) => setCode(e.target.value)} /></label>
+          {err && <p className="os-err" role="alert">{err}</p>}
+          <button type="submit" className="os-btn os-btn--brand" disabled={busy || !code.trim()}>{busy ? 'Checking…' : 'Continue'}</button>
+          <p className="os-hint">You will stay signed in on this device.</p>
+        </form>
+      </div>
+    </section>
+  )
+}
+
 export default function ScheduleLesson() {
+  const [tutor, setTutor] = useState(() => Boolean(tutorKey()))
+  if (!tutor) return <TutorGate onIn={() => setTutor(true)} />
+  return <TutorPlanner onOut={() => { saveTutorKey(''); setTutor(false) }} />
+}
+
+function TutorPlanner({ onOut }) {
   const [params] = useSearchParams()
   const nav = useNavigate()
   const first = courseBySlug(params.get('course'))
@@ -126,7 +162,7 @@ export default function ScheduleLesson() {
     <section className="os-page">
       <div className="container">
         <Link to="/online_study" className="os-back">Back to courses</Link>
-        <h1>Schedule a lesson</h1>
+        <div className="os-tutor"><h1>Start a class</h1><button type="button" className="os-btn os-btn--plain" onClick={onOut}>Sign out</button></div>
         <form className="os-sched" onSubmit={schedule} noValidate>
           <div className="os-card">
             <h2>Lesson details</h2>
@@ -153,8 +189,8 @@ export default function ScheduleLesson() {
             </div>
             {err && <p className="os-err" role="alert">{err}</p>}
             <div className="os-row">
-              <button type="submit" className="os-btn os-btn--brand">Schedule lesson</button>
-              <button type="button" className="os-btn os-btn--soft" onClick={startNow}>Start now</button>
+              <button type="button" className="os-btn os-btn--brand" onClick={startNow}>Start class now</button>
+              <button type="submit" className="os-btn os-btn--soft">Schedule for later</button>
             </div>
           </div>
           <div className="os-card os-people">

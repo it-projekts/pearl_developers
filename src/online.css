@@ -139,3 +139,13 @@ body:has(.os-hero) .header:not(.is-scrolled), body:has(.os-page) .header:not(.is
 /* let the video grid fill the whole room, controls along the bottom */
 .os-room { display: flex; flex-direction: column; }
 .os-room > .lk-video-conference { flex: 1; min-height: 0; height: 100%; }
+/* tutor's invite bar above a live class */
+.os-invite { display: grid; gap: 12px; margin: 0 0 14px; padding: 16px 18px; border-radius: 14px; background: #fff; border: 2px solid var(--brand); }
+.os-invite code { display: block; margin-top: 6px; padding: 8px 10px; border-radius: 8px; background: #eef6f5; font: 13px/1.4 ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+.os-chip--wa { background: #25d366; color: #0b3b20; }
+.os-chip--wa:hover { background: #1fbf5a; }
+.os-gate { max-width: 520px; display: grid; gap: 16px; }
+.os-gate p { margin: 0; line-height: 1.55; }
+.os-tutor { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px; }
+.os-tutor-link { margin-top: 40px; }
+.os-tutor-link a { color: var(--brand); font-weight: 700; }

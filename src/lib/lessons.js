@@ -52,3 +52,26 @@ export function downloadIcs(l) {
   a.click()
   setTimeout(() => URL.revokeObjectURL(a.href), 1000)
 }
+
+// ── Tutor and WhatsApp messages ──────────────────────────────
+// The tutor passcode is kept on the tutor's own device only, so it is asked for once.
+const TUTOR = 'pearl.tutor'
+export const tutorKey = () => { try { return localStorage.getItem(TUTOR) || '' } catch { return '' } }
+export const saveTutorKey = (v) => { try { v ? localStorage.setItem(TUTOR, v) : localStorage.removeItem(TUTOR) } catch { /* private mode */ } }
+
+// Ask our server for a pass to a room. `host` is the tutor passcode (tutor only).
+export async function askPass(body) {
+  const r = await fetch('/api/token', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+  const data = await r.json().catch(() => ({}))
+  return { ok: r.ok, status: r.status, ...data }
+}
+
+export const whatsapp = (to, text) => `https://wa.me/${to || ''}?text=${encodeURIComponent(text)}`
+
+// What the tutor sends when a class starts
+export const startedText = (l) =>
+  `Pearl Developers: your online class has started.\n\nTopic: ${l.title}\nDuration: ${length(l.mins)}\n\nJoin now: ${lessonUrl(l)}\n\nOpen the link, allow your camera and microphone, then press "Join lesson".`
+
+// What a student sends to say they are ready
+export const readyText = (course, cls) =>
+  `Hello Pearl Developers, I am ready for my online class.\n\nCourse: ${course}${cls ? `\nClass: ${cls}` : ''}\nMy name: `

@@ -1,6 +1,7 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
-import { length, when } from '../lib/lessons.js'
+import { company } from '../data/site.js'
+import { askPass, length, lessonUrl, loadLessons, readyText, saveTutorKey, startedText, tutorKey, when, whatsapp } from '../lib/lessons.js'
 
 // the live room (LiveKit) is only downloaded when someone joins
 const LiveRoom = lazy(() => import('../components/LiveRoom.jsx'))
@@ -33,6 +34,32 @@ async function openDevices() {
   }
 }
 
+// Shown to the tutor during a class: the join link, ready to send on WhatsApp
+function InvitePanel({ room, title, start, mins }) {
+  const [copied, setCopied] = useState(false)
+  const lesson = { room, title, start: start || new Date().toISOString(), mins }
+  const people = (loadLessons().find((l) => l.room === room)?.people || []).filter((p) => !/@/.test(p.contact))
+  const text = startedText(lesson)
+  const digits = (v) => { const d = v.replace(/D/g, ''); return d.startsWith('0') ? `256${d.slice(1)}` : d }
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(lessonUrl(lesson)); setCopied(true); setTimeout(() => setCopied(false), 2000) }
+    catch { window.prompt('Copy this link', lessonUrl(lesson)) }
+  }
+  return (
+    <div className="os-invite">
+      <div>
+        <b>Your class is live.</b> Students join with this link while it runs (up to 5 people).
+        <code>{lessonUrl(lesson)}</code>
+      </div>
+      <div className="os-share">
+        <button type="button" className="os-chip" onClick={copy}>{copied ? 'Link copied' : 'Copy link'}</button>
+        <a className="os-chip os-chip--wa" href={whatsapp('', text)} target="_blank" rel="noreferrer">Notify on WhatsApp</a>
+        {people.map((p) => <a key={p.contact} className="os-chip" href={whatsapp(digits(p.contact), text)} target="_blank" rel="noreferrer">WhatsApp {p.name}</a>)}
+      </div>
+    </div>
+  )
+}
+
 export default function Classroom() {
   const { room } = useParams()
   const { hash } = useLocation()
@@ -58,6 +85,7 @@ export default function Classroom() {
   const [quality, setQuality] = useState('')
   const [live, setLive] = useState(null) // { url, token } once the join pass arrives
   const [busy, setBusy] = useState(false)
+  const [waiting, setWaiting] = useState(false) // a student arrived before the tutor started the class
 
   const stop = useCallback(() => {
     stopMeter.current()
@@ -152,12 +180,14 @@ export default function Classroom() {
     setBusy(true)
     setMsg('')
     try {
-      const r = await fetch(`/api/token?${new URLSearchParams({ room, name: name.trim() || 'Guest' })}`)
-      const data = await r.json().catch(() => ({}))
-      if (!r.ok || !data.token) throw new Error(data.error || 'The live classroom is not available right now.')
+      const host = tutorKey()
+      const data = await askPass({ room, name: name.trim() || (host ? 'Tutor' : 'Guest'), host: host || undefined })
+      setWaiting(Boolean(data.waiting))
+      if (data.status === 401 && host) saveTutorKey('') // a changed passcode: ask for it again on the start page
+      if (!data.ok || !data.token) throw new Error(data.error || 'The live classroom is not available right now.')
       stop() // free the camera and microphone for the lesson
       setState('idle')
-      setLive({ url: data.url, token: data.token })
+      setLive({ url: data.url, token: data.token, tutor: data.tutor })
       setJoined(true)
     } catch (e) {
       setMsg(e.message)
@@ -203,6 +233,7 @@ export default function Classroom() {
         {live ? (
           <>
           {note && <p className="os-err os-note" role="status">{note}</p>}
+          {live.tutor && <InvitePanel room={room} title={title} start={start} mins={mins} />}
           <Suspense fallback={<div className="os-room os-room--wait"><p role="status">Opening the classroom…</p></div>}>
             <LiveRoom url={live.url} token={live.token} mic={micOn} cam={camOn} onLeave={leave} onError={roomError} onDevice={deviceError} />
           </Suspense>
@@ -238,7 +269,8 @@ export default function Classroom() {
                   <label>Your name<input value={name} maxLength={50} autoComplete="name" onChange={(e) => setName(e.target.value)} /></label>
                   {msg && state !== 'on' && state !== 'error' && <p className="os-err" role="alert">{msg}</p>}
                   <button type="button" className="os-btn os-btn--brand" onClick={join} disabled={busy}>{busy ? 'Joining…' : 'Join lesson'}</button>
-                  <p className="os-hint">The lesson opens right here, for up to 5 people. Inside, use the buttons at the bottom for your microphone, camera, screen sharing and chat.</p>
+                  {waiting && <a className="os-btn os-btn--soft" href={whatsapp(company.whatsapp, readyText(title))} target="_blank" rel="noreferrer">Tell the tutor I'm ready</a>}
+                  <p className="os-hint">Up to 5 people. Once you are in, use the buttons at the bottom for your microphone, camera, screen sharing and chat.</p>
                 </>
               )}
               <details className="os-tips">

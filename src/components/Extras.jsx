@@ -76,7 +76,7 @@ const HELP = [
   { t: 'Our work', d: 'Selected projects and case studies', to: '/work' },
   { t: 'About Pearl Developers', d: 'Our story, team and values', to: '/about' },
   { t: 'Study online', d: 'Live short courses in ICT', to: '/online_study' },
-  { t: 'Schedule an online lesson', d: 'Pick a class and time', to: '/online_study/schedule' },
+  { t: 'Start an online class (tutors)', d: 'Tutor sign in', to: '/online_study/schedule' },
   ...courses.map((c) => ({ t: c.title, d: `Short course: ${c.text}`, to: `/online_study#${c.slug}`, k: c.classes.join(' ') })),
   ...services.map((s) => ({ t: s.title, d: s.short, to: `/services/${s.slug}`, k: s.items.join(' ') })),
   ...solutionGroups.flatMap((g) => g.items.map(([t, d]) => ({ t, d, to: `/solutions?group=${g.key}` }))),

@@ -2,14 +2,16 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { company } from '../data/site.js'
 import { courses, courseCats } from '../data/courses.js'
-import { lessonPath, loadLessons, when } from '../lib/lessons.js'
+import { lessonPath, loadLessons, readyText, when, whatsapp } from '../lib/lessons.js'
 
+// a student tells the tutor on WhatsApp that they are ready for a class
+const ready = (course, cls) => whatsapp(company.whatsapp, readyText(course, cls))
 const enrol = (c) => `https://wa.me/${company.whatsapp}?text=${encodeURIComponent(`Hello Pearl Developers, I would like to join the ${c.title} short course. Please share the dates and fees.`)}`
 const faqs = [
   ['What do I need?', 'A phone, tablet or computer with a camera and microphone, a current browser such as Chrome or Edge, and a steady internet connection. A computer is best for programming and design courses.'],
-  ['How do I join a course?', 'Open a course and choose “Join on WhatsApp”, then ask us for the dates and fees.'],
-  ['Where do live lessons happen?', 'Each lesson has its own private link. Open it a few minutes early to check your camera and microphone, then enter the class.'],
-  ['Can I book a private lesson?', 'Yes. Choose “Book” beside any class, pick a time, then send the invite to our team to confirm a tutor.'],
+  ['How do I join a course?', 'Open a course and choose “Join this course”, then ask us for the dates and fees on WhatsApp.'],
+  ['How does a live class start?', 'Choose “I’m ready” beside a class to tell your tutor on WhatsApp. When the tutor starts the class, you get a WhatsApp message with the link. Open it, check your camera and sound, then join. Classes run right here on this site.'],
+  ['How many people are in a class?', 'Up to 5, so everyone gets time with the tutor. You can share your screen and use the chat during the class.'],
 ]
 
 export default function OnlineStudy() {
@@ -42,7 +44,7 @@ export default function OnlineStudy() {
             <p>{courses.length} short courses taught in small steps, from first-time computer use to programming, data, design and security.</p>
             <div className="os-row">
               <Link to="/online_study#courses" className="os-btn os-btn--white">See the courses</Link>
-              <Link to="/online_study/schedule" className="os-btn os-btn--line">Schedule a lesson</Link>
+              <a href={ready('an online class')} className="os-btn os-btn--line" target="_blank" rel="noreferrer">I’m ready for a class</a>
             </div>
           </div>
           <div className="os-next">
@@ -58,7 +60,8 @@ export default function OnlineStudy() {
                 <h2>How lessons work</h2>
                 <ol>
                   <li>Choose a course and class</li>
-                  <li>Pick a time and send the invite</li>
+                  <li>Tap “I’m ready” to tell your tutor on WhatsApp</li>
+                  <li>Get the class link on WhatsApp when it starts</li>
                   <li>Check your camera and sound, then join</li>
                 </ol>
                 <Link to="/online_study/class/check" className="os-btn os-btn--brand">Test camera and sound</Link>
@@ -94,14 +97,14 @@ export default function OnlineStudy() {
                     {c.classes.map((t, i) => (
                       <li key={t}>
                         <span>{t}</span>
-                        <Link to={`/online_study/schedule?course=${c.slug}&class=${i + 1}`} aria-label={`Book class ${i + 1}: ${t}`}>Book</Link>
+                        <a href={ready(c.title, `${i + 1}. ${t}`)} target="_blank" rel="noreferrer" aria-label={`I am ready for class ${i + 1}: ${t}`}>I’m ready</a>
                       </li>
                     ))}
                   </ol>
                   <div className="os-course__side">
                     <p><b>You will use</b><br />{c.tools}</p>
-                    <a className="os-btn os-btn--brand" href={enrol(c)} target="_blank" rel="noreferrer">Join on WhatsApp</a>
-                    <Link className="os-btn os-btn--soft" to={`/online_study/schedule?course=${c.slug}`}>Schedule a lesson</Link>
+                    <a className="os-btn os-btn--brand" href={ready(c.title)} target="_blank" rel="noreferrer">I’m ready for a class</a>
+                    <a className="os-btn os-btn--soft" href={enrol(c)} target="_blank" rel="noreferrer">Join this course</a>
                   </div>
                 </div>
               </details>
@@ -117,6 +120,7 @@ export default function OnlineStudy() {
           <div className="os-faq">
             <h2>Before you start</h2>
             <dl>{faqs.map(([a, b]) => <div key={a}><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
+            <p className="os-hint os-tutor-link">Tutor? <Link to="/online_study/schedule">Start a class</Link></p>
           </div>
         </div>
       </section>

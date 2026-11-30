@@ -7,17 +7,16 @@ function devApi() {
   return {
     name: 'dev-api',
     configureServer(server) {
-      Object.assign(process.env, loadEnv('development', process.cwd(), 'LIVEKIT_'))
+      Object.assign(process.env, loadEnv('development', process.cwd(), ['LIVEKIT_', 'TUTOR_']))
       server.middlewares.use('/api/token', async (req, res) => {
         const { default: handler } = await server.ssrLoadModule('/api/token.js')
-        const query = Object.fromEntries(new URL(req.url, 'http://x').searchParams)
         let code = 200
         const reply = {
           setHeader: (k, v) => res.setHeader(k, v),
           status: (c) => { code = c; return reply },
           json: (body) => { res.statusCode = code; res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(body)) },
         }
-        await handler(Object.assign(req, { query }), reply)
+        await handler(req, reply) // the handler reads the JSON body itself
       })
     },
   }
