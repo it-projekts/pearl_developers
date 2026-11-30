@@ -129,3 +129,9 @@ body:has(.os-hero) .header:not(.is-scrolled), body:has(.os-page) .header:not(.is
 /* Keep the floating contact rail off forms and course buttons */
 @media (max-width: 899px) { body:has(.os-page) .side-rail, body:has(.os-hero) .side-rail { display: none; } }
 @media (min-width: 900px) and (max-width: 1640px) { .os-hero .container, .os-body .container, .os-page .container { padding-right: 100px; } .os-hero__grid { padding-right: 100px; } }
+
+/* the live lesson, inside the page */
+.os-room { height: min(80svh, 820px); min-height: 460px; border-radius: 18px; overflow: hidden; background: #0a2d32; }
+.os-room--wait { display: grid; place-items: center; color: #fff; }
+.os-room[data-lk-theme] { --lk-bg: #0a2d32; --lk-bg2: #0e3a40; --lk-accent-bg: #0b7f72; --lk-accent-fg: #fff; --lk-border-radius: 12px; font-family: var(--sans); }
+@media (max-width: 699px) { .os-room { height: calc(100svh - 150px); min-height: 0; border-radius: 12px; } }

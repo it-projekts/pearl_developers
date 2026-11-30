@@ -1,11 +1,6 @@
 // Short ICT courses shown on /online_study. Edit, add or remove freely: each entry is
 // c(slug, title, area, level, description, tools, [classes]) and each class is one live lesson.
 
-// Live lessons run on Jitsi Meet. meet.jit.si is free, but the host must sign in there to open the
-// room, and it must run in its own tab. With your own Jitsi server, put its domain here and set
-// embed to true to keep lessons inside this website.
-export const classroom = { domain: 'meet.jit.si', embed: false }
-
 const c = (slug, title, cat, level, text, tools, classes) => ({ slug, title, cat, level, text, tools, classes })
 
 export const courses = [

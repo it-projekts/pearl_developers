@@ -1,7 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
-import { classroom } from '../data/courses.js'
 import { length, when } from '../lib/lessons.js'
+
+// the live room (LiveKit) is only downloaded when someone joins
+const LiveRoom = lazy(() => import('../components/LiveRoom.jsx'))
 
 const problems = {
   NotAllowedError: 'Your browser blocked the camera and microphone. Allow them from the icon beside the web address, then try again.',
@@ -54,6 +56,8 @@ export default function Classroom() {
   const [name, setName] = useState('')
   const [joined, setJoined] = useState(false)
   const [quality, setQuality] = useState('')
+  const [live, setLive] = useState(null) // { url, token } once the join pass arrives
+  const [busy, setBusy] = useState(false)
 
   const stop = useCallback(() => {
     stopMeter.current()
@@ -143,23 +147,25 @@ export default function Classroom() {
     setTimeout(() => ctx.close().catch(() => {}), 1500)
   }
 
-  // Jitsi reads its options from the part after #, which is never sent to a server by the link itself
-  const opts = {
-    'config.subject': JSON.stringify(title),
-    'config.startWithAudioMuted': !mic,
-    'config.startWithVideoMuted': !cam,
-    'config.resolution': 720,
-    'config.constraints.video.height.ideal': 720,
-    'userInfo.displayName': JSON.stringify(name.trim() || 'Guest'),
-    ...(classroom.embed ? { 'config.prejoinConfig.enabled': false } : {}),
+  // ask our server for a pass to this room, then open the live lesson right here
+  const join = async () => {
+    setBusy(true)
+    setMsg('')
+    try {
+      const r = await fetch(`/api/token?${new URLSearchParams({ room, name: name.trim() || 'Guest' })}`)
+      const data = await r.json().catch(() => ({}))
+      if (!r.ok || !data.token) throw new Error(data.error || 'The live classroom is not available right now.')
+      stop() // free the camera and microphone for the lesson
+      setState('idle')
+      setLive({ url: data.url, token: data.token })
+      setJoined(true)
+    } catch (e) {
+      setMsg(e.message)
+    } finally {
+      setBusy(false)
+    }
   }
-  const roomUrl = `https://${classroom.domain}/${room}#${Object.entries(opts).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&')}`
-  // runs after the link has opened, so the camera is free for the lesson tab
-  const join = () => {
-    stop()
-    setState('idle')
-    setJoined(true)
-  }
+  const leave = () => { setLive(null) }
 
   if (!valid) {
     return (
@@ -178,15 +184,17 @@ export default function Classroom() {
         <Link to="/online_study" className="os-back">Back to courses</Link>
         <h1>{title}</h1>
         {start && <p className="os-when">{when(start)}, {length(mins)}</p>}
-        {joined && classroom.embed ? (
-          <iframe className="os-live" title={title} src={roomUrl} allow="camera; microphone; display-capture; fullscreen; autoplay" />
+        {live ? (
+          <Suspense fallback={<div className="os-room os-room--wait"><p role="status">Opening the classroom…</p></div>}>
+            <LiveRoom url={live.url} token={live.token} mic={mic} cam={cam} onLeave={leave} onError={(e) => { setLive(null); setMsg(e?.message || 'The connection dropped.') }} />
+          </Suspense>
         ) : (
           <div className="os-lobby">
             <div className="os-screen">
               <video ref={video} muted playsInline className={state === 'on' && cam ? '' : 'is-off'} />
               {state !== 'on' && (
                 <div className="os-screen__msg">
-                  <p role="status">{state === 'error' ? msg : state === 'asking' ? 'Choose Allow when your browser asks.' : joined ? 'Your lesson opened in a new tab.' : 'See and hear yourself before you join.'}</p>
+                  <p role="status">{state === 'error' ? msg : state === 'asking' ? 'Choose Allow when your browser asks.' : joined ? 'You left the lesson. Turn your camera on to join again.' : 'See and hear yourself before you join.'}</p>
                   {state !== 'asking' && <button type="button" className="os-btn os-btn--white" onClick={turnOn}>{state === 'error' ? 'Try again' : 'Turn on camera and microphone'}</button>}
                 </div>
               )}
@@ -209,10 +217,9 @@ export default function Classroom() {
               {!testOnly && (
                 <>
                   <label>Your name<input value={name} maxLength={50} autoComplete="name" onChange={(e) => setName(e.target.value)} /></label>
-                  {classroom.embed
-                    ? <button type="button" className="os-btn os-btn--brand" onClick={join}>Join lesson</button>
-                    : <a className="os-btn os-btn--brand" href={roomUrl} target="_blank" rel="noreferrer" onClick={() => setTimeout(join, 0)}>Join lesson</a>}
-                  {!classroom.embed && <p className="os-hint">The lesson opens on Jitsi Meet in a new tab. Tutors sign in there to open the room.</p>}
+                  {msg && state !== 'on' && state !== 'error' && <p className="os-err" role="alert">{msg}</p>}
+                  <button type="button" className="os-btn os-btn--brand" onClick={join} disabled={busy}>{busy ? 'Joining…' : 'Join lesson'}</button>
+                  <p className="os-hint">The lesson opens right here, for up to 5 people. Inside, use the buttons at the bottom for your microphone, camera, screen sharing and chat.</p>
                 </>
               )}
               <details className="os-tips">
