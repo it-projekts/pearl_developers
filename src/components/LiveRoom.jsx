@@ -5,8 +5,10 @@ import '@livekit/components-styles'
 
 const camera = { resolution: { width: 1280, height: 720, frameRate: 30 } }
 const voice = { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+// kept outside the component: a new options object on every redraw would make LiveKit rebuild the room and drop the call
+const roomOptions = { adaptiveStream: true, dynacast: true, videoCaptureDefaults: camera, audioCaptureDefaults: voice }
 
-export default function LiveRoom({ url, token, mic, cam, onLeave, onError }) {
+export default function LiveRoom({ url, token, mic, cam, onLeave, onError, onDevice }) {
   return (
     <LiveKitRoom
       className="os-room"
@@ -16,9 +18,10 @@ export default function LiveRoom({ url, token, mic, cam, onLeave, onError }) {
       connect
       audio={mic ? voice : false}
       video={cam ? camera : false}
-      options={{ adaptiveStream: true, dynacast: true, videoCaptureDefaults: camera, audioCaptureDefaults: voice }}
+      options={roomOptions}
       onDisconnected={onLeave}
       onError={onError}
+      onMediaDeviceFailure={onDevice}
     >
       <VideoConference />
       <RoomAudioRenderer />

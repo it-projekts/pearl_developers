@@ -166,6 +166,13 @@ export default function Classroom() {
     }
   }
   const leave = () => { setLive(null) }
+  // stable handlers so the live room is not rebuilt when this page redraws
+  const roomError = useCallback((e) => { setLive(null); setMsg(e?.message ? `The connection dropped: ${e.message}` : 'The connection dropped.') }, [])
+  // a missing camera or microphone should not end the lesson: you can still watch, listen and chat
+  const deviceError = useCallback(() => {}, [])
+  // what the lesson starts with: what worked in the check, or try both if the check was skipped
+  const micOn = has.mic || state !== 'on' ? mic : false
+  const camOn = has.cam || state !== 'on' ? cam : false
 
   if (!valid) {
     return (
@@ -186,7 +193,7 @@ export default function Classroom() {
         {start && <p className="os-when">{when(start)}, {length(mins)}</p>}
         {live ? (
           <Suspense fallback={<div className="os-room os-room--wait"><p role="status">Opening the classroom…</p></div>}>
-            <LiveRoom url={live.url} token={live.token} mic={mic} cam={cam} onLeave={leave} onError={(e) => { setLive(null); setMsg(e?.message || 'The connection dropped.') }} />
+            <LiveRoom url={live.url} token={live.token} mic={micOn} cam={camOn} onLeave={leave} onError={roomError} onDevice={deviceError} />
           </Suspense>
         ) : (
           <div className="os-lobby">
