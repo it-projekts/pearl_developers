@@ -71,7 +71,3 @@ export const whatsapp = (to, text) => `https://wa.me/${to || ''}?text=${encodeUR
 // What the tutor sends when a class starts
 export const startedText = (l) =>
   `Pearl Developers: your online class has started.\n\nTopic: ${l.title}\nDuration: ${length(l.mins)}\n\nJoin now: ${lessonUrl(l)}\n\nOpen the link, allow your camera and microphone, then press "Join lesson".`
-
-// What a student sends to say they are ready
-export const readyText = (course, cls) =>
-  `Hello Pearl Developers, I am ready for my online class.\n\nCourse: ${course}${cls ? `\nClass: ${cls}` : ''}\nMy name: `

@@ -1,17 +1,16 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { company } from '../data/site.js'
 import { BookAndQueue, LiveNow } from '../components/StudyLive.jsx'
 import { courses, courseCats, feeText } from '../data/courses.js'
-import { lessonPath, loadLessons, readyText, when, whatsapp } from '../lib/lessons.js'
+import { lessonPath, loadLessons, when } from '../lib/lessons.js'
 
-// a student tells the tutor on WhatsApp that they are ready for a class
-const ready = (course, cls) => whatsapp(company.whatsapp, readyText(course, cls))
-const enrol = (c) => `https://wa.me/${company.whatsapp}?text=${encodeURIComponent(`Hello Pearl Developers, I would like to join the ${c.title} short course. Please share the next dates.`)}`
+// booking happens in the student area (log in first)
+const book = (slug, n) => `/student?${new URLSearchParams({ ...(slug ? { course: slug } : {}), ...(n ? { class: String(n) } : {}) })}#book`
 const faqs = [
   ['What do I need?', 'A phone, tablet or computer with a camera and microphone, a current browser such as Chrome or Edge, and a steady internet connection. A computer is best for programming and design courses.'],
-  ['How do I join a course?', 'Open a course and choose “Join this course”, then ask us for the next dates on WhatsApp. Each course shows its full fee.'],
-  ['How does a live class start?', 'Choose “I’m ready” beside a class to tell your tutor on WhatsApp. When the tutor starts the class, you get a WhatsApp message with the link. Open it, check your camera and sound, then join. Classes run right here on this site.'],
+  ['How do I join a course?', 'Create a free student account, log in, and book the course or a class. Each course shows its full fee. Your tutor gets your booking straight away.'],
+  ['How does a live class start?', 'Your tutor starts the class and sends you the link by WhatsApp or email. You can also find it under “Live now” on this page. Open it, check your camera and sound, then join. Classes run right here on this site.'],
+  ['How do I see my progress?', 'Log in to your student area. It shows your bookings, how many classes are done, and your final exam result for each course. You can take each course’s final exam once you have booked it.'],
   ['How many people are in a class?', 'Up to 5, so everyone gets time with the tutor. You can share your screen and use the chat during the class.'],
 ]
 
@@ -45,7 +44,7 @@ export default function OnlineStudy() {
             <p>{courses.length} short courses taught in small steps, from first-time computer use to programming, data, design and security.</p>
             <div className="os-row">
               <Link to="/online_study#courses" className="os-btn os-btn--white">See the courses</Link>
-              <a href={ready('an online class')} className="os-btn os-btn--line" target="_blank" rel="noreferrer">I’m ready for a class</a>
+              <Link to="/student" className="os-btn os-btn--line">Student login</Link>
             </div>
           </div>
           <div className="os-next">
@@ -61,8 +60,8 @@ export default function OnlineStudy() {
                 <h2>How lessons work</h2>
                 <ol>
                   <li>Choose a course and class</li>
-                  <li>Tap “I’m ready” to tell your tutor on WhatsApp</li>
-                  <li>Get the class link on WhatsApp when it starts</li>
+                  <li>Log in and book a session</li>
+                  <li>Get the class link from your tutor when it starts</li>
                   <li>Check your camera and sound, then join</li>
                 </ol>
                 <Link to="/online_study/class/check" className="os-btn os-btn--brand">Test camera and sound</Link>
@@ -105,15 +104,15 @@ export default function OnlineStudy() {
                     {c.classes.map((t, i) => (
                       <li key={t}>
                         <span>{t}</span>
-                        <a href={ready(c.title, `${i + 1}. ${t}`)} target="_blank" rel="noreferrer" aria-label={`I am ready for class ${i + 1}: ${t}`}>I’m ready</a>
+                        <Link to={book(c.slug, i + 1)} aria-label={`Book class ${i + 1}: ${t}`}>Book</Link>
                       </li>
                     ))}
                   </ol>
                   <div className="os-course__side">
                     <p><b>Course fee</b><br />{feeText(c.slug)} for all {c.classes.length} classes</p>
                     <p><b>You will use</b><br />{c.tools}</p>
-                    <a className="os-btn os-btn--brand" href={ready(c.title)} target="_blank" rel="noreferrer">I’m ready for a class</a>
-                    <a className="os-btn os-btn--soft" href={enrol(c)} target="_blank" rel="noreferrer">Join this course</a>
+                    <Link className="os-btn os-btn--brand" to={book(c.slug)}>Book this course</Link>
+                    <Link className="os-btn os-btn--soft" to="/student">My progress and exams</Link>
                   </div>
                 </div>
               </details>

@@ -7,7 +7,7 @@ function devApi() {
   return {
     name: 'dev-api',
     configureServer(server) {
-      Object.assign(process.env, loadEnv('development', process.cwd(), ['LIVEKIT_', 'TUTOR_', 'KV_', 'UPSTASH_']))
+      Object.assign(process.env, loadEnv('development', process.cwd(), ['LIVEKIT_', 'TUTOR_', 'SUPABASE_', 'VITE_SUPABASE_', 'RESEND_', 'MAIL_']))
       server.middlewares.use('/api', async (req, res, next) => {
         const name = (req.url || '').split('?')[0].split('/').filter(Boolean)[0] || ''
         if (!/^[a-z]+$/.test(name)) return next()

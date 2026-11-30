@@ -1,7 +1,6 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
-import { company } from '../data/site.js'
-import { askPass, length, lessonUrl, loadLessons, readyText, saveTutorKey, startedText, tutorKey, when, whatsapp } from '../lib/lessons.js'
+import { askPass, length, lessonUrl, loadLessons, saveTutorKey, startedText, tutorKey, when, whatsapp } from '../lib/lessons.js'
 
 // the live room (LiveKit) is only downloaded when someone joins
 const LiveRoom = lazy(() => import('../components/LiveRoom.jsx'))
@@ -275,7 +274,7 @@ export default function Classroom() {
                   <label>Your name<input value={name} maxLength={50} autoComplete="name" onChange={(e) => setName(e.target.value)} /></label>
                   {msg && state !== 'on' && state !== 'error' && <p className="os-err" role="alert">{msg}</p>}
                   <button type="button" className="os-btn os-btn--brand" onClick={join} disabled={busy}>{busy ? 'Joining…' : tutor ? 'Start and join the class' : 'Join lesson'}</button>
-                  {waiting && <a className="os-btn os-btn--soft" href={whatsapp(company.whatsapp, readyText(title))} target="_blank" rel="noreferrer">Tell the tutor I'm ready</a>}
+                  {waiting && <Link className="os-btn os-btn--soft" to="/student">Go to my bookings</Link>}
                   <p className="os-hint">Inside the class: raise your hand, share your screen, chat{tutor ? ' and end the class' : ''} from the bars above and below the video. Up to 5 people.</p>
                 </div>
               )}

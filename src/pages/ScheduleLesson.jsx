@@ -83,45 +83,87 @@ export default function ScheduleLesson() {
   return <TutorPlanner onOut={() => { saveTutorKey(''); setTutor(false) }} />
 }
 
-// The booking queue, with each student's WhatsApp number (tutor only)
+const STATUS = { waiting: 'Waiting', scheduled: 'Scheduled', done: 'Done', cancelled: 'Cancelled' }
+const tutorCall = (path, body) => fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ host: tutorKey(), ...body }) })
+  .then(async (r) => ({ ok: r.ok, status: r.status, ...(await r.json().catch(() => ({}))) }))
+  .catch(() => ({ ok: false, error: 'Could not reach the server.' }))
+
+// Students' bookings from the database, with their contact details (tutor only)
 function TutorQueue({ onUse }) {
   const [list, setList] = useState(null)
+  const [show, setShow] = useState('open') // open | done | all
   const [err, setErr] = useState('')
-  const call = (body) => fetch('/api/bookings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ host: tutorKey(), ...body }) })
-    .then(async (r) => ({ ok: r.ok, status: r.status, ...(await r.json().catch(() => ({}))) }))
   const load = useCallback(() => {
-    call({ action: 'list' }).then((r) => {
-      if (!r.ok) { setErr(r.error || 'Could not load the queue.'); setList([]); return }
+    tutorCall('/api/bookings', { action: 'list' }).then((r) => {
+      if (!r.ok) { setErr(r.error || 'Could not load the bookings.'); setList([]); return }
       setErr('')
-      setList(r.queue || [])
-    }).catch(() => { setErr('Could not load the queue.'); setList([]) })
+      setList(r.bookings || [])
+    })
   }, [])
   useEffect(() => { load() }, [load])
-  const remove = async (b) => {
-    if (!window.confirm(`Remove ${b.name} from the queue?`)) return
-    await call({ action: 'remove', id: b.id })
+  const mark = async (b, status) => {
+    const r = await tutorCall('/api/bookings', { action: 'status', id: b.id, status })
+    if (!r.ok) return setErr(r.error || 'Could not update the booking.')
     load()
   }
-  const hello = (b) => `Hello ${b.name.split(' ')[0]}, this is Pearl Developers about your ${b.course} class.`
+  const shown = (list || []).filter((b) => (show === 'all' ? true : show === 'done' ? ['done', 'cancelled'].includes(b.status) : ['waiting', 'scheduled'].includes(b.status)))
+    .sort((x, y) => (show === 'open' ? x.created_at.localeCompare(y.created_at) : 0))
+  const hello = (b) => `Hello ${b.student_name.split(' ')[0]}, this is Pearl Developers about your ${b.course} booking.`
   return (
     <div className="os-card os-tq">
-      <div className="os-tq__head"><h2>Booking queue</h2><button type="button" className="os-btn os-btn--plain" onClick={load}>Refresh</button></div>
+      <div className="os-tq__head">
+        <h2>Bookings</h2>
+        <div className="os-tabs os-tabs--sm" role="tablist">
+          {[['open', 'Queue'], ['done', 'Finished'], ['all', 'All']].map(([k, t]) => <button key={k} type="button" role="tab" aria-selected={show === k} onClick={() => setShow(k)}>{t}</button>)}
+        </div>
+        <button type="button" className="os-btn os-btn--plain" onClick={load}>Refresh</button>
+      </div>
       {err && <p className="os-err" role="alert">{err}</p>}
-      {list === null ? <p className="os-hint">Loading…</p> : list.length ? (
+      {list === null ? <p className="os-hint">Loading…</p> : shown.length ? (
         <ol className="os-queue">
-          {list.map((b) => (
+          {shown.map((b) => (
             <li key={b.id}>
-              <b>{b.name} <small>{b.phone}</small></b>
-              <small>{b.course}{b.cls ? `, class ${b.cls}` : ''}{b.when ? `, ${b.when}` : ''}{b.note ? `. “${b.note}”` : ''}</small>
+              <b>{b.student_name} <em className={`os-status os-status--${b.status}`}>{STATUS[b.status]}</em></b>
+              <small>{b.course}{b.cls ? `, class ${b.cls}` : ''}{b.when_text ? `, ${b.when_text}` : ''}{b.note ? `. “${b.note}”` : ''}</small>
+              <small>{b.email}{b.phone ? `, ${b.phone}` : ''}, booked {new Date(b.created_at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}</small>
               <div className="os-share">
                 <button type="button" className="os-chip" onClick={() => onUse(b)}>Use for this class</button>
-                <a className="os-chip os-chip--wa" href={`https://wa.me/${digits(b.phone)}?text=${encodeURIComponent(hello(b))}`} target="_blank" rel="noreferrer">WhatsApp</a>
-                <button type="button" className="os-chip" onClick={() => remove(b)}>Remove</button>
+                {b.status !== 'scheduled' && b.status !== 'done' && <button type="button" className="os-chip" onClick={() => mark(b, 'scheduled')}>Scheduled</button>}
+                {b.status !== 'done' && <button type="button" className="os-chip" onClick={() => mark(b, 'done')}>Done</button>}
+                {b.status !== 'cancelled' && <button type="button" className="os-chip" onClick={() => mark(b, 'cancelled')}>Cancel</button>}
+                {b.status === 'cancelled' && <button type="button" className="os-chip" onClick={() => mark(b, 'waiting')}>Back to queue</button>}
+                {b.phone && <a className="os-chip os-chip--wa" href={`https://wa.me/${digits(b.phone)}?text=${encodeURIComponent(hello(b))}`} target="_blank" rel="noreferrer">WhatsApp</a>}
+                <a className="os-chip" href={`mailto:${b.email}?subject=${encodeURIComponent(`Your ${b.course} booking`)}&body=${encodeURIComponent(hello(b))}`}>Email</a>
               </div>
             </li>
           ))}
         </ol>
-      ) : !err && <p className="os-hint">Nobody is waiting right now.</p>}
+      ) : !err && <p className="os-hint">{show === 'open' ? 'Nobody is waiting right now.' : 'Nothing here yet.'}</p>}
+    </div>
+  )
+}
+
+// Every student's final exam results (tutor only)
+function TutorResults() {
+  const [list, setList] = useState(null)
+  const [err, setErr] = useState('')
+  useEffect(() => {
+    tutorCall('/api/exam', { action: 'results' }).then((r) => (r.ok ? setList(r.results || []) : (setErr(r.error || 'Could not load the results.'), setList([]))))
+  }, [])
+  return (
+    <div className="os-card os-tq">
+      <h2>Exam results</h2>
+      {err && <p className="os-err" role="alert">{err}</p>}
+      {list === null ? <p className="os-hint">Loading…</p> : list.length ? (
+        <ul className="os-mylist">
+          {list.map((r) => (
+            <li key={r.id}>
+              <span><b>{r.student_name}</b><small>{r.course}, {new Date(r.taken_at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}, {r.email}</small></span>
+              <em className={`os-status os-status--${r.passed ? 'done' : 'waiting'}`}>{r.score}/{r.total} {r.passed ? 'Passed' : 'Not passed'}</em>
+            </li>
+          ))}
+        </ul>
+      ) : !err && <p className="os-hint">No exams taken yet.</p>}
     </div>
   )
 }
@@ -152,7 +194,8 @@ function TutorPlanner({ onOut }) {
     const c = courses.find((x) => x.title === b.course)
     const n = c && b.cls ? String(parseInt(b.cls, 10) || '') : ''
     if (c) pick(c.slug, n && c.classes[Number(n) - 1] ? n : '')
-    if (!people.some((p) => p.contact === b.phone)) setPeople((list) => [...list, { name: b.name, contact: b.phone }])
+    const contact = b.phone || b.email
+    if (!people.some((p) => p.contact === contact)) setPeople((list) => [...list, { name: b.student_name, contact }])
     document.querySelector('.os-sched')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
   const pick = (s, n) => {
@@ -215,6 +258,7 @@ function TutorPlanner({ onOut }) {
         <Link to="/online_study" className="os-back">Back to courses</Link>
         <div className="os-tutor"><h1>Start a class</h1><button type="button" className="os-btn os-btn--plain" onClick={onOut}>Sign out</button></div>
         <TutorQueue onUse={applyBooking} />
+        <TutorResults />
         <form className="os-sched" onSubmit={schedule} noValidate>
           <div className="os-card">
             <h2>Lesson details</h2>
