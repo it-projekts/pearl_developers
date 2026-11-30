@@ -136,3 +136,6 @@ body:has(.os-hero) .header:not(.is-scrolled), body:has(.os-page) .header:not(.is
 .os-room[data-lk-theme] { --lk-bg: #0a2d32; --lk-bg2: #0e3a40; --lk-accent-bg: #0b7f72; --lk-accent-fg: #fff; --lk-border-radius: 12px; font-family: var(--sans); }
 @media (max-width: 699px) { .os-room { height: calc(100svh - 150px); min-height: 0; border-radius: 12px; } }
 .os-note { margin: 0 0 12px; }
+/* let the video grid fill the whole room, controls along the bottom */
+.os-room { display: flex; flex-direction: column; }
+.os-room > .lk-video-conference { flex: 1; min-height: 0; height: 100%; }
