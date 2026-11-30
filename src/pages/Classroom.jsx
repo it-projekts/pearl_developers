@@ -89,7 +89,7 @@ export default function Classroom() {
   const [quality, setQuality] = useState('')
   const [live, setLive] = useState(null) // { url, token } once the join pass arrives
   const [busy, setBusy] = useState(false)
-  const tutor = Boolean(tutorKey()) // this device is signed in as the tutor
+  const [tutor, setTutor] = useState(() => Boolean(tutorKey())) // this device is signed in as the tutor
   const [waiting, setWaiting] = useState(false) // a student arrived before the tutor started the class
 
   const stop = useCallback(() => {
@@ -241,7 +241,12 @@ export default function Classroom() {
         <Link to="/online_study" className="os-back">Back to courses</Link>
         <h1>{title}</h1>
         {start && <p className="os-when">{when(start)}, {length(mins)}</p>}
-        {tutor && !live && !testOnly && <InvitePanel room={room} title={title} start={start} mins={mins} before />}
+        {tutor && !live && !testOnly && (
+          <>
+            <p className="os-asTutor">This device is signed in as the tutor, so you see the class link and End class. Students never see these. <button type="button" onClick={() => { saveTutorKey(''); setTutor(false) }}>Sign out to join as a student</button></p>
+            <InvitePanel room={room} title={title} start={start} mins={mins} before />
+          </>
+        )}
         {live ? (
           <>
           {note && <p className="os-err os-note" role="status">{note}</p>}
