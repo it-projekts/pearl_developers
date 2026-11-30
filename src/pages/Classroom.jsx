@@ -251,7 +251,7 @@ export default function Classroom() {
           {note && <p className="os-err os-note" role="status">{note}</p>}
           {live.tutor && <InvitePanel room={room} title={title} start={start} mins={mins} />}
           <Suspense fallback={<div className="os-room os-room--wait"><p role="status">Opening the classroom…</p></div>}>
-            <LiveRoom url={live.url} token={live.token} mic={micOn} cam={camOn} tutor={live.tutor} onEnd={endClass} onLeave={leave} onError={roomError} onDevice={deviceError} />
+            <LiveRoom url={live.url} token={live.token} mic={micOn} cam={camOn} tutor={live.tutor} title={title} onEnd={endClass} onLeave={leave} onError={roomError} onDevice={deviceError} />
           </Suspense>
           </>
         ) : (

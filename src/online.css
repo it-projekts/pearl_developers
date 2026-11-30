@@ -265,3 +265,14 @@ body:has(.os-room) .float-chat { display: none; }
 .os-tabs--sm button { min-height: 36px; padding: 0 12px; font-size: 14px; }
 .os-tq__head { flex-wrap: wrap; }
 .os-tq b .os-status { margin-left: 8px; vertical-align: middle; }
+/* the class chat box: light text on the dark room (the page's form style made typing invisible) */
+.os-page .os-room input, .os-page .os-room textarea { height: auto; min-height: 44px; padding: .625rem 1rem; border: 1px solid rgba(255, 255, 255, .22); border-radius: 10px; background: rgba(255, 255, 255, .08); color: #fff; font: 16px var(--sans); }
+.os-page .os-room input::placeholder { color: rgba(255, 255, 255, .6); }
+.os-page .os-room input:focus { outline: 2px solid #9fe3d4; border-color: #9fe3d4; }
+/* full screen: the room fills the whole screen */
+.os-room:fullscreen { height: 100vh; border-radius: 0; }
+.os-room:-webkit-full-screen { height: 100vh; border-radius: 0; }
+.os-cb-rec { color: #ff6b6b; font: 700 14px var(--sans); }
+.os-cb-rec::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%; background: #ff3b3b; animation: os-blink 1s steps(1) infinite; }
+@keyframes os-blink { 50% { opacity: .2; } }
+.os-cb-btn.is-rec { background: #c0392b; }
