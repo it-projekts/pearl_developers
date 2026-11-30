@@ -165,11 +165,20 @@ export default function Classroom() {
       setBusy(false)
     }
   }
-  const leave = () => { setLive(null) }
+  const leave = () => { setLive(null); setNote('') }
   // stable handlers so the live room is not rebuilt when this page redraws
-  const roomError = useCallback((e) => { setLive(null); setMsg(e?.message ? `The connection dropped: ${e.message}` : 'The connection dropped.') }, [])
+  const [note, setNote] = useState('')
+  const roomError = useCallback((e) => {
+    // camera or microphone trouble is not a lost connection: stay in the lesson and say what happened
+    if (/^(NotFound|NotAllowed|NotReadable|Overconstrained|Abort)Error$/.test(e?.name || '') || /device|permission/i.test(e?.message || '')) {
+      setNote(problems[e.name] || 'Your camera or microphone could not start. You can still watch, listen and chat.')
+      return
+    }
+    setLive(null)
+    setMsg(e?.message ? `The connection dropped: ${e.message}` : 'The connection dropped.')
+  }, [])
   // a missing camera or microphone should not end the lesson: you can still watch, listen and chat
-  const deviceError = useCallback(() => {}, [])
+  const deviceError = useCallback((failure) => { if (failure) setNote('Your camera or microphone could not start. You can still watch, listen and chat.') }, [])
   // what the lesson starts with: what worked in the check, or try both if the check was skipped
   const micOn = has.mic || state !== 'on' ? mic : false
   const camOn = has.cam || state !== 'on' ? cam : false
@@ -192,9 +201,12 @@ export default function Classroom() {
         <h1>{title}</h1>
         {start && <p className="os-when">{when(start)}, {length(mins)}</p>}
         {live ? (
+          <>
+          {note && <p className="os-err os-note" role="status">{note}</p>}
           <Suspense fallback={<div className="os-room os-room--wait"><p role="status">Opening the classroom…</p></div>}>
             <LiveRoom url={live.url} token={live.token} mic={micOn} cam={camOn} onLeave={leave} onError={roomError} onDevice={deviceError} />
           </Suspense>
+          </>
         ) : (
           <div className="os-lobby">
             <div className="os-screen">
