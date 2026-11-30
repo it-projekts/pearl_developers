@@ -13,7 +13,6 @@ const mega = {
     items: [
       { title: 'About Us', text: 'Our story, people and values.', to: '/about', side: null },
       { title: 'Our Work', text: 'Selected products and client work.', to: '/work' },
-      { title: 'How We Work', text: 'Our five-step delivery process.', to: '/about#process' },
       { title: 'Careers', text: 'Grow with a team that cares about craft.', to: '/contact?topic=careers' },
       { title: 'Contact Us', text: 'Talk to us about your next project.', to: '/contact' },
     ],

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { Arrow, Counter, PageHero, Reveal, SplitWords } from '../components/ui.jsx'
-import { BigCTA, Marquee, Process, Values } from '../components/Sections.jsx'
+import { BigCTA, Marquee, Values } from '../components/Sections.jsx'
 import { company, stats, team } from '../data/site.js'
 
 const pillars = [
@@ -69,16 +69,6 @@ export default function About() {
             <p className="lead">The principles behind every decision, every sprint and every client relationship.</p>
           </div>
           <Values />
-        </div>
-      </section>
-
-      <section className="section" id="process">
-        <div className="container">
-          <div className="section-head">
-            <h2 className="h-1">How we <span className="italic">work</span></h2>
-            <p className="lead">Discovery to launch — and long after.</p>
-          </div>
-          <Process />
         </div>
       </section>
 

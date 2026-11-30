@@ -1,6 +1,6 @@
 import { Link, useParams } from 'react-router-dom'
 import { Arrow, PageHero, Reveal } from '../components/ui.jsx'
-import { BigCTA, Process, ServicesIndex } from '../components/Sections.jsx'
+import { BigCTA, ServicesIndex } from '../components/Sections.jsx'
 import { services } from '../data/site.js'
 import NotFound from './NotFound.jsx'
 
@@ -37,12 +37,6 @@ export default function Services() {
             <p className="lead">Hover a service to preview what’s inside.</p>
           </div>
           <ServicesIndex />
-        </div>
-      </section>
-      <section className="section">
-        <div className="container">
-          <div className="section-head"><h2 className="h-2">How we <span className="italic">deliver</span></h2></div>
-          <Process />
         </div>
       </section>
       <BigCTA />
@@ -82,12 +76,6 @@ export function ServiceDetail() {
               ))}
             </ul>
           </div>
-        </div>
-      </section>
-      <section className="section section--paper">
-        <div className="container">
-          <div className="section-head"><h2 className="h-2">Our <span className="italic">process</span></h2></div>
-          <Process />
         </div>
       </section>
       <section className="section--tight">

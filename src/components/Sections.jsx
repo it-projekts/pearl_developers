@@ -5,7 +5,7 @@ import { Arrow, Reveal, SplitWords, ease } from './ui.jsx'
 import ProjectArt from './ProjectArt.jsx'
 import { LineIcon } from './MenuIcons.jsx'
 import { WaveGallery, WaveMedia, useWaveGallery } from './WaveGallery.jsx'
-import { services, solutionPoints, projects, projectFilters, solutionGroups, industries, process, values, testimonials } from '../data/site.js'
+import { services, solutionPoints, projects, projectFilters, solutionGroups, industries, values, testimonials } from '../data/site.js'
 
 /* ─── Marquee ─── */
 export function Marquee({ items }) {
@@ -251,23 +251,6 @@ export function IndustriesGrid({ limit }) {
           <h3>{ind.title}</h3>
           <p>{ind.text}</p>
           <div className="ind__apps">{ind.apps.map((a) => <span key={a}>{a}</span>)}</div>
-        </Reveal>
-      ))}
-    </div>
-  )
-}
-
-/* ─── Process ─── */
-export function Process() {
-  return (
-    <div className="process">
-      {process.map((p, i) => (
-        <Reveal key={p.title} className="step" delay={i * 0.08}>
-          <span className="step__n">0{i + 1}</span>
-          <div>
-            <h3>{p.title}</h3>
-            <p>{p.text}</p>
-          </div>
         </Reveal>
       ))}
     </div>

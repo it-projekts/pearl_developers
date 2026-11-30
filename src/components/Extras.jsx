@@ -75,7 +75,6 @@ const HELP = [
   { t: 'Book a free consultation', d: 'Tell us about your project', to: '/contact' },
   { t: 'Our work', d: 'Selected projects and case studies', to: '/work' },
   { t: 'About Pearl Developers', d: 'Our story, team and values', to: '/about' },
-  { t: 'How we work', d: 'Our delivery process, step by step', to: '/about#process' },
   { t: 'Study online', d: 'Live short courses in ICT', to: '/online_study' },
   { t: 'Schedule an online lesson', d: 'Pick a class and time', to: '/online_study/schedule' },
   ...courses.map((c) => ({ t: c.title, d: `Short course: ${c.text}`, to: `/online_study#${c.slug}`, k: c.classes.join(' ') })),
