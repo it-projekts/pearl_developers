@@ -28,3 +28,22 @@
 }
 .sol-flip:focus-visible .sol-flip__in, .sol-flip.is-flipped .sol-flip__in { transform: rotateY(180deg); }
 @media (prefers-reduced-motion: reduce) { .sol-flip__in { transition: none; } }
+
+/* Photo slideshow behind each system card (front side) */
+.sol-card.has-photos { isolation: isolate; color: #fff; border-color: transparent; background: #0a2d32; }
+.sol-slides { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; }
+.sol-slides img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.06); animation: sol-show-3 15s linear infinite; }
+.sol-slides--1 img { opacity: 1; animation: sol-zoom 14s ease-in-out infinite alternate; }
+.sol-slides--2 img { animation-name: sol-show-2; animation-duration: 10s; }
+.sol-slides--3 img { animation-name: sol-show-3; animation-duration: 15s; }
+/* each photo fades in, drifts slowly, then fades out as the next arrives */
+@keyframes sol-show-2 { 0% { opacity: 0; transform: scale(1.12); } 10% { opacity: 1; } 50% { opacity: 1; } 60% { opacity: 0; transform: scale(1.02); } 100% { opacity: 0; transform: scale(1.02); } }
+@keyframes sol-show-3 { 0% { opacity: 0; transform: scale(1.12); } 7% { opacity: 1; } 33% { opacity: 1; } 40% { opacity: 0; transform: scale(1.02); } 100% { opacity: 0; transform: scale(1.02); } }
+@keyframes sol-zoom { from { transform: scale(1.02); } to { transform: scale(1.14); } }
+/* a dark shade so the white text reads on any photo */
+.sol-slides::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6, 30, 34, .55) 0%, rgba(6, 30, 34, .35) 35%, rgba(6, 30, 34, .88) 100%); }
+.sol-card.has-photos::after { display: none; }
+.sol-card.has-photos h3, .section--night .sol-card.has-photos h3 { color: #fff; }
+.sol-card.has-photos p, .sol-card.has-photos .sol-card__tag { color: rgba(255, 255, 255, .88) !important; }
+.sol-card.has-photos .sol-card__tag { align-self: flex-start; padding: 4px 10px; border-radius: 999px; background: rgba(0, 0, 0, .35); backdrop-filter: blur(4px); }
+@media (prefers-reduced-motion: reduce) { .sol-slides img { animation: none; transform: none; } .sol-slides img:first-child { opacity: 1; } }

@@ -142,7 +142,7 @@ function WorkCard({ project: p, wave, reduce }) {
 export function SolutionsCatalog({ initial = 'all', compact = false }) {
   const [group, setGroup] = useState(initial)
   const [q, setQ] = useState('')
-  const all = solutionGroups.flatMap((g) => g.items.map(([title, text]) => ({ title, text, group: g.key, groupTitle: g.title })))
+  const all = solutionGroups.flatMap((g) => g.items.map(([title, text]) => ({ title, text, group: g.key, groupTitle: g.title, photos: g.photos || [] })))
   const list = all.filter((s) => (group === 'all' || s.group === group) && (s.title + s.text).toLowerCase().includes(q.toLowerCase()))
   const shown = compact ? list.slice(0, 9) : list
   return (
@@ -165,7 +165,8 @@ export function SolutionsCatalog({ initial = 'all', compact = false }) {
               {/* hovering (or tabbing to) a card flips it over to show what the system covers */}
               <Link to={`/contact?topic=${encodeURIComponent(s.title)}`} className="sol-flip" onClick={tapFlip}>
                 <span className="sol-flip__in">
-                  <span className="sol-card sol-side">
+                  <span className={`sol-card sol-side${s.photos.length ? ' has-photos' : ''}`}>
+                    {s.photos.length > 0 && <Slides photos={s.photos} offset={shown.indexOf(s)} />}
                     <span className="sol-card__tag">{s.groupTitle}</span>
                     <span className="sol-card__body">
                       {compact ? <TypeTitle text={s.title} /> : <h3>{s.title}</h3>}
@@ -185,6 +186,16 @@ export function SolutionsCatalog({ initial = 'all', compact = false }) {
       </motion.div>
       {!shown.length && <p className="muted">No systems match “{q}”. Tell us what you need — we build custom too.</p>}
     </div>
+  )
+}
+
+/* Photos of the systems in a card's group, fading one into the next behind the card */
+function Slides({ photos, offset }) {
+  const n = photos.length
+  return (
+    <span className={`sol-slides sol-slides--${Math.min(n, 3)}`} aria-hidden="true" style={{ '--start': `${-((offset * 1.7) % (n * 5))}s` }}>
+      {photos.map((src, i) => <img key={src} src={src} alt="" loading="lazy" decoding="async" style={{ animationDelay: `calc(var(--start) + ${i * 5}s)` }} />)}
+    </span>
   )
 }
 

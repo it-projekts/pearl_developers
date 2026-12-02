@@ -107,9 +107,11 @@ export const services = [
 ]
 
 // ── Ready‑made solutions (systems catalogue) ────────────────
+// photos: shown as a slow slideshow behind each system card in that group (put new photos in /public/projects)
 export const solutionGroups = [
   {
     key: 'enterprise',
+    photos: ['/projects/stock.webp', '/projects/e-commerce.webp'],
     title: 'Enterprise & Operations',
     blurb: 'Run the whole organisation from one place.',
     items: [
@@ -127,6 +129,7 @@ export const solutionGroups = [
   },
   {
     key: 'finance',
+    photos: ['/projects/kiguma-sacco.webp', '/projects/donation.webp'],
     title: 'Finance & SACCO',
     blurb: 'Digital money, managed with care.',
     items: [
@@ -138,6 +141,7 @@ export const solutionGroups = [
   },
   {
     key: 'health',
+    photos: ['/projects/hms.webp', '/projects/food-ordering.webp'],
     title: 'Health & Hospitality',
     blurb: 'Care and comfort, beautifully run.',
     items: [
@@ -150,6 +154,7 @@ export const solutionGroups = [
   },
   {
     key: 'education',
+    photos: ['/projects/sms.webp', '/projects/e-voting.webp'],
     title: 'Education & Public Sector',
     blurb: 'Institutions that run like clockwork.',
     items: [
@@ -163,6 +168,7 @@ export const solutionGroups = [
   },
   {
     key: 'commerce',
+    photos: ['/projects/e-commerce.webp', '/projects/rnr.webp', '/projects/farm.webp'],
     title: 'Commerce, Transport & Property',
     blurb: 'Platforms for buying, moving and living.',
     items: [
@@ -176,6 +182,7 @@ export const solutionGroups = [
   },
   {
     key: 'communication',
+    photos: ['/projects/chatbot.webp'],
     title: 'Communication & AI',
     blurb: 'Conversations at scale.',
     items: [
@@ -187,6 +194,7 @@ export const solutionGroups = [
   },
   {
     key: 'security',
+    photos: ['/projects/sentinel.svg'],
     title: 'Security & IoT',
     blurb: 'Protect people, places and networks.',
     items: [
