@@ -9,6 +9,9 @@ const pillars = [
   { k: 'Vision', t: 'To be Africa’s most trusted studio for software, AI and business systems — known for craft, honesty and impact.' },
 ]
 
+// where each card leads
+const PMV_LINKS = [['See what we build', '/services'], ['See our work', '/work'], ['Start a project', '/contact']]
+
 export default function About() {
   return (
     <>
@@ -44,18 +47,15 @@ export default function About() {
         </div>
       </section>
 
-      <section className="section section--night">
+      <section className="pmv">
         <div className="container">
-          <div className="section-head">
-            <h2 className="h-1">Purpose, mission <span className="italic">&amp; vision</span></h2>
-          </div>
-          <div className="quotes">
+          <h2 className="pmv__title">Purpose, mission and vision</h2>
+          <div className="pmv__grid">
             {pillars.map((p, i) => (
-              <Reveal key={p.k} delay={i * 0.08}>
-                <figure className="quote" style={{ margin: 0, height: '100%' }}>
-                  <span className="eyebrow" style={{ color: '#e9dff0' }}>{p.k}</span>
-                  <blockquote>{p.t}</blockquote>
-                </figure>
+              <Reveal key={p.k} delay={i * 0.08} className="pmv__card">
+                <h3>{p.k.charAt(0) + p.k.slice(1).toLowerCase()}</h3>
+                <p>{p.t}</p>
+                <Link to={PMV_LINKS[i][1]} className="pmv__link">{PMV_LINKS[i][0]} <span aria-hidden="true">→</span></Link>
               </Reveal>
             ))}
           </div>
