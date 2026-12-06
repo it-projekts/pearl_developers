@@ -14,9 +14,10 @@ const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a
 
 // Each line lights up word by word over its own stretch of the scroll (0 to 1)
 const LINES = [
-  ['We build custom software, mobile apps and AI tools.', 0.06, 0.36],
-  ['Ready‑made systems for SACCOs, schools, hospitals and businesses.', 0.4, 0.66],
-  ['Built in Uganda, supported long after launch.', 0.68, 0.86],
+  ['We build custom software, mobile apps and AI tools.', 0.05, 0.27],
+  ['Ready‑made systems for SACCOs, schools, hospitals and businesses.', 0.29, 0.49],
+  ['Built in Uganda, supported long after launch.', 0.51, 0.67],
+  ['We also teach practical ICT skills online, at a very low cost, and give a certificate upon completion.', 0.69, 0.88],
 ]
 
 function Word({ children, progress, from, to, still }) {
