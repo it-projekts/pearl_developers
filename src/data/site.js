@@ -329,4 +329,4 @@ export const team = []
 
 // Home page background. To use a photo, put it in /public/hero (about 1920px wide, subject on the right)
 // and change this to e.g. '/hero/team.jpg'.
-export const heroImage = '/hero/hero.svg'
+export const heroImage = '/hero/team.jpg' // Pexels photo 9301256 (free licence)

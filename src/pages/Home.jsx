@@ -32,30 +32,30 @@ const HERO_TAGS = ['Custom Software', 'Mobile Apps', 'Artificial Intelligence', 
 
 function Hero() {
   const ready = useSplashDone()
-  // text and dots dive in from the left once the splash has gone
-  const up = (d, x = -140) => ({
-    initial: { opacity: 0, x },
-    animate: ready ? { opacity: 1, x: 0 } : { opacity: 0, x },
-    transition: { duration: 1.1, delay: d, ease },
+  // once the splash has gone, the dots and text travel in from beyond the right edge, one after another
+  const up = (d, x = '100vw') => ({
+    initial: { x },
+    animate: ready ? { x: 0 } : { x },
+    transition: { duration: 1.8, delay: d, ease: [0.45, 0, 0.2, 1] },
   })
 
   return (
     <section className="ph">
       <img className="ph__bg" src={heroImage} alt="" fetchpriority="high" />
-      <motion.div className="ph__dotswrap" {...up(0, '-45vw')}><HeroDots /></motion.div>
+      <motion.div className="ph__dotswrap" {...up(0, '130vw')}><HeroDots /></motion.div>
       <div className="ph__inner">
-        <motion.h1 className="ph__title" {...up(0)}>
+        <motion.h1 className="ph__title" {...up(0.15)}>
           <span className="ph__thin">A </span><b>Software &amp; AI Studio</b>{' '}
           <br />
           <span className="ph__thin">turning your ideas into </span><b>products that work</b>
         </motion.h1>
 
-        <motion.p className="ph__sub" {...up(0.12)}>
+        <motion.p className="ph__sub" {...up(0.3)}>
           We design and build custom software, mobile apps, AI tools and {solutionCount}+ ready‑to‑deploy
           business systems for SACCOs, schools, hospitals, hotels and growing companies.
         </motion.p>
 
-        <motion.div className="ph__ctas" {...up(0.24)}>
+        <motion.div className="ph__ctas" {...up(0.45)}>
           <Link to="/work" className="ph__btn ph__btn--solid">View our work</Link>
           <Link to="/contact" className="ph__btn ph__btn--ghost">Book a free call</Link>
         </motion.div>
