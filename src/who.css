@@ -8,6 +8,8 @@
 .who p:last-child { margin-bottom: 0; }
 .who__art { position: relative; height: 100%; min-width: 0; }
 .who__art canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* desktop: lift text and laptop together so the space above them is about half what centring gives */
+@media (min-width: 900px) { .who__inner { transform: translateY(-14.5vh); } }
 @media (max-width: 899px) {
   .who { height: 280vh; }
   .who__inner { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: 8px; padding: 84px max(84px, var(--gutter)) 34px var(--gutter); }
