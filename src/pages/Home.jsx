@@ -6,6 +6,7 @@ import { BigCTA, Marquee, ServicesIndex, SolutionsCatalog, Testimonials } from '
 import { Typed, useSplashDone, useTypedLines } from '../components/Intro.jsx'
 import ValuesDeck from '../components/ValuesDeck.jsx'
 import WhoWeAre from '../components/WhoWeAre.jsx'
+import HeroDots from '../components/HeroDots.jsx'
 import { heroImage, solutionCount, testimonials } from '../data/site.js'
 
 const PearlScene = lazy(() => import('../components/PearlScene.jsx'))
@@ -31,15 +32,17 @@ const HERO_TAGS = ['Custom Software', 'Mobile Apps', 'Artificial Intelligence', 
 
 function Hero() {
   const ready = useSplashDone()
-  const up = (d) => ({
-    initial: { opacity: 0, y: 18 },
-    animate: ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 },
-    transition: { duration: 0.8, delay: d, ease },
+  // text and dots dive in from the left once the splash has gone
+  const up = (d, x = -140) => ({
+    initial: { opacity: 0, x },
+    animate: ready ? { opacity: 1, x: 0 } : { opacity: 0, x },
+    transition: { duration: 1.1, delay: d, ease },
   })
 
   return (
     <section className="ph">
       <img className="ph__bg" src={heroImage} alt="" fetchpriority="high" />
+      <motion.div className="ph__dotswrap" {...up(0, '-45vw')}><HeroDots /></motion.div>
       <div className="ph__inner">
         <motion.h1 className="ph__title" {...up(0)}>
           <span className="ph__thin">A </span><b>Software &amp; AI Studio</b>{' '}
@@ -47,14 +50,14 @@ function Hero() {
           <span className="ph__thin">turning your ideas into </span><b>products that work</b>
         </motion.h1>
 
-        <motion.p className="ph__sub" {...up(0.08)}>
+        <motion.p className="ph__sub" {...up(0.12)}>
           We design and build custom software, mobile apps, AI tools and {solutionCount}+ ready‑to‑deploy
           business systems for SACCOs, schools, hospitals, hotels and growing companies.
         </motion.p>
 
-        <motion.div className="ph__ctas" {...up(0.16)}>
-          <Link to="/work" className="ph__btn ph__btn--solid">View our work <Arrow dir="right" /></Link>
-          <Link to="/contact" className="ph__btn ph__btn--ghost">Book a free call <Arrow dir="right" /></Link>
+        <motion.div className="ph__ctas" {...up(0.24)}>
+          <Link to="/work" className="ph__btn ph__btn--solid">View our work</Link>
+          <Link to="/contact" className="ph__btn ph__btn--ghost">Book a free call</Link>
         </motion.div>
 
       </div>
@@ -102,7 +105,7 @@ function PearlHero() {
           style={{ pointerEvents: typed.done ? 'auto' : 'none' }}
         >
           <Link to="/work" className="btn btn--light">View our work <Arrow /></Link>
-          <Link to="/contact" className="btn btn--dark">Book a free call <Arrow dir="right" /></Link>
+          <Link to="/contact" className="btn btn--dark">Book a free call</Link>
         </motion.div>
       </motion.div>
 
