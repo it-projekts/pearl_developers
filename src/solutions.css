@@ -28,3 +28,6 @@
 .section--systems .chip { border-color: #cfdedb; color: var(--ink); background: #fff; }
 .section--systems .chip.is-on { background: var(--brand); border-color: var(--brand); color: #fff; }
 .section--systems .h-1 { font-size: clamp(22px, 3.2vw, 52px); }
+/* "Browse all solutions": solid teal like the header "Study Online" button */
+.section--systems .btn--iri { background: #0b7f72; color: #fff; }
+.section--systems .btn--iri:hover { background: #096d62; color: #fff; }
