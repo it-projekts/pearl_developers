@@ -1,49 +1,29 @@
-/* Systems cards: serif titles and readable descriptions, like the industries list */
-.sol-card__tag { text-transform: none; letter-spacing: 0; font-size: 13px; }
-.sol-card__body { display: grid; gap: 10px; position: relative; z-index: 1; }
-.sol-card h3 { font-family: var(--serif); font-weight: 400; font-size: clamp(26px, 2.3vw, 36px); line-height: 1.05; letter-spacing: -0.01em; }
-.sol-card p { font-size: 15.5px; line-height: 1.5; max-width: 34ch; }
-.section--night .sol-card h3 { color: #f3ece6; }
-.section--night .sol-card p { color: #b9d3d6; }
-.sol-ghost { visibility: hidden; }
-.sol-caret { display: inline-block; width: 2px; height: .9em; margin: 0 1px -0.08em; background: currentColor; animation: sol-blink .8s steps(1) infinite; }
-@keyframes sol-blink { 50% { opacity: 0; } }
-.sol-word { display: inline-block; white-space: pre; will-change: filter, opacity, transform; }
-
-/* Flip on hover: the front shows the system, the back lists what it covers */
-.sol-flip { display: block; height: 100%; min-height: 270px; perspective: 1400px; border-radius: 28px; }
-.sol-flip__in { position: relative; display: block; height: 100%; min-height: inherit; transform-style: preserve-3d; transition: transform .8s cubic-bezier(.2, .8, .2, 1); }
-.sol-side { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-.sol-flip .sol-card { min-height: 0; justify-content: space-between; gap: 16px; }
-.sol-flip .sol-card:hover { transform: none; }
-.sol-back { display: flex; flex-direction: column; gap: 8px; padding: 22px 24px; border-radius: 28px; background: #fff; color: #111; transform: rotateY(180deg); box-shadow: 0 30px 50px -30px rgba(4, 30, 36, .6); }
-.sol-back b { font: 700 19px/1.2 var(--sans); }
-.sol-back ul { list-style: none; margin: 4px 0 0; padding: 0; }
-.sol-back li { padding: 7px 0; border-bottom: 2px dotted #b9acee; font: 500 16px/1.25 var(--sans); }
-.sol-back li:last-child { border-bottom: 0; }
-.sol-back em { margin-top: auto; display: inline-flex; align-items: center; gap: 6px; font: 600 14px var(--sans); font-style: normal; color: var(--brand); }
-.sol-flip:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
-@media (hover: hover) {
-  .sol-flip:hover .sol-flip__in { transform: rotateY(180deg); }
+/* Systems: a bordered grid of cells, each with a teal line icon, a bold title and a short description.
+   Hovering a cell tints it and draws a teal bar along its top edge. */
+.sol-cells {
+  display: grid; grid-template-columns: 1fr; gap: 1px;
+  background: #dde6e4; border: 1px solid #dde6e4; /* the 1px gaps show as thin lines between cells */
 }
-.sol-flip:focus-visible .sol-flip__in, .sol-flip.is-flipped .sol-flip__in { transform: rotateY(180deg); }
-@media (prefers-reduced-motion: reduce) { .sol-flip__in { transition: none; } }
+.sol-cell {
+  position: relative; display: flex; flex-direction: column; gap: 10px;
+  padding: 30px 28px 32px; background: #fff; color: var(--ink);
+  transition: background-color .25s ease;
+}
+.sol-cell::before {
+  content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 3px;
+  background: var(--brand); transform: scaleX(0); transform-origin: left; transition: transform .3s ease;
+}
+.sol-cell:hover, .sol-cell:focus-visible { background: #eef7f5; }
+.sol-cell:hover::before, .sol-cell:focus-visible::before { transform: scaleX(1); }
+.sol-cell:focus-visible { outline: 3px solid var(--brand); outline-offset: -3px; }
+.sol-cell__icon { display: inline-flex; width: 40px; height: 40px; align-items: center; color: var(--brand); margin-bottom: 8px; }
+.sol-cell h3 { margin: 0; font: 700 20px/1.25 var(--sans); letter-spacing: -0.01em; color: #10302e; }
+.sol-cell p { margin: 0; font-size: 15px; line-height: 1.55; color: #4a5f5d; max-width: 46ch; }
+@media (min-width: 640px) { .sol-cells { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1000px) { .sol-cells { grid-template-columns: repeat(3, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .sol-cell, .sol-cell::before { transition: none; } }
 
-/* Photo slideshow behind each system card (front side) */
-.sol-card.has-photos { isolation: isolate; color: #fff; border-color: transparent; background: #0a2d32; }
-.sol-slides { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; }
-.sol-slides img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.06); animation: sol-show-3 15s linear infinite; }
-.sol-slides--1 img { opacity: 1; animation: sol-zoom 14s ease-in-out infinite alternate; }
-.sol-slides--2 img { animation-name: sol-show-2; animation-duration: 10s; }
-.sol-slides--3 img { animation-name: sol-show-3; animation-duration: 15s; }
-/* each photo fades in, drifts slowly, then fades out as the next arrives */
-@keyframes sol-show-2 { 0% { opacity: 0; transform: scale(1.12); } 10% { opacity: 1; } 50% { opacity: 1; } 60% { opacity: 0; transform: scale(1.02); } 100% { opacity: 0; transform: scale(1.02); } }
-@keyframes sol-show-3 { 0% { opacity: 0; transform: scale(1.12); } 7% { opacity: 1; } 33% { opacity: 1; } 40% { opacity: 0; transform: scale(1.02); } 100% { opacity: 0; transform: scale(1.02); } }
-@keyframes sol-zoom { from { transform: scale(1.02); } to { transform: scale(1.14); } }
-/* a dark shade so the white text reads on any photo */
-.sol-slides::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6, 30, 34, .55) 0%, rgba(6, 30, 34, .35) 35%, rgba(6, 30, 34, .88) 100%); }
-.sol-card.has-photos::after { display: none; }
-.sol-card.has-photos h3, .section--night .sol-card.has-photos h3 { color: #fff; }
-.sol-card.has-photos p, .sol-card.has-photos .sol-card__tag { color: rgba(255, 255, 255, .88) !important; }
-.sol-card.has-photos .sol-card__tag { align-self: flex-start; padding: 4px 10px; border-radius: 999px; background: rgba(0, 0, 0, .35); backdrop-filter: blur(4px); }
-@media (prefers-reduced-motion: reduce) { .sol-slides img { animation: none; transform: none; } .sol-slides img:first-child { opacity: 1; } }
+/* Home: the systems section sits on a light background so the grid reads like a clean table */
+.section--systems { background: #fff; color: var(--ink); }
+.section--systems .chip { border-color: #cfdedb; color: var(--ink); background: #fff; }
+.section--systems .chip.is-on { background: var(--brand); border-color: var(--brand); color: #fff; }

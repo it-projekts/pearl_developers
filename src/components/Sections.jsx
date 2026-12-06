@@ -5,7 +5,7 @@ import { Arrow, Reveal, SplitWords, ease } from './ui.jsx'
 import ProjectArt from './ProjectArt.jsx'
 import { LineIcon } from './MenuIcons.jsx'
 import { WaveGallery, WaveMedia, useWaveGallery } from './WaveGallery.jsx'
-import { services, solutionPoints, projects, projectFilters, solutionGroups, industries, values, testimonials } from '../data/site.js'
+import { services, projects, projectFilters, solutionGroups, industries, values, testimonials } from '../data/site.js'
 
 /* ─── Marquee ─── */
 export function Marquee({ items }) {
@@ -142,7 +142,7 @@ function WorkCard({ project: p, wave, reduce }) {
 export function SolutionsCatalog({ initial = 'all', compact = false }) {
   const [group, setGroup] = useState(initial)
   const [q, setQ] = useState('')
-  const all = solutionGroups.flatMap((g) => g.items.map(([title, text]) => ({ title, text, group: g.key, groupTitle: g.title, photos: g.photos || [] })))
+  const all = solutionGroups.flatMap((g) => g.items.map(([title, text]) => ({ title, text, group: g.key, groupTitle: g.title })))
   const list = all.filter((s) => (group === 'all' || s.group === group) && (s.title + s.text).toLowerCase().includes(q.toLowerCase()))
   const shown = compact ? list.slice(0, 9) : list
   return (
@@ -158,99 +158,31 @@ export function SolutionsCatalog({ initial = 'all', compact = false }) {
           <input className="sol-search" placeholder="Search systems… e.g. SACCO, POS, hotel" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search solutions" />
         )}
       </div>
-      <motion.div layout className="sol-grid">
-        <AnimatePresence mode="popLayout">
-          {shown.map((s) => (
-            <motion.div key={s.title} layout initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95 }} transition={{ duration: 0.5, ease }}>
-              {/* hovering (or tabbing to) a card flips it over to show what the system covers */}
-              <Link to={`/contact?topic=${encodeURIComponent(s.title)}`} className="sol-flip" onClick={tapFlip}>
-                <span className="sol-flip__in">
-                  <span className={`sol-card sol-side${s.photos.length ? ' has-photos' : ''}`}>
-                    {s.photos.length > 0 && <Slides photos={s.photos} offset={shown.indexOf(s)} />}
-                    <span className="sol-card__tag">{s.groupTitle}</span>
-                    <span className="sol-card__body">
-                      {compact ? <TypeTitle text={s.title} /> : <h3>{s.title}</h3>}
-                      {compact ? <FocusText text={s.text} /> : <p>{s.text}</p>}
-                    </span>
-                  </span>
-                  <span className="sol-side sol-back" aria-hidden="true">
-                    <b>{s.title}</b>
-                    <ul>{(solutionPoints[s.title] || []).map((t) => <li key={t}>{t}</li>)}</ul>
-                    <em>View demo <Arrow dir="right" size={16} /></em>
-                  </span>
-                </span>
-              </Link>
-            </motion.div>
-          ))}
-        </AnimatePresence>
-      </motion.div>
+      <div className="sol-cells">
+        {shown.map((s) => (
+          <Link key={s.title} to={`/contact?topic=${encodeURIComponent(s.title)}`} className="sol-cell">
+            <span className="sol-cell__icon" aria-hidden="true"><LineIcon name={solutionIcon(s.title, s.group)} size={30} stroke={1.6} /></span>
+            <h3>{s.title}</h3>
+            <p>{s.text}</p>
+          </Link>
+        ))}
+      </div>
       {!shown.length && <p className="muted">No systems match “{q}”. Tell us what you need — we build custom too.</p>}
     </div>
   )
 }
 
-/* Photos of the systems in a card's group, fading one into the next behind the card */
-function Slides({ photos, offset }) {
-  const n = photos.length
-  return (
-    <span className={`sol-slides sol-slides--${Math.min(n, 3)}`} aria-hidden="true" style={{ '--start': `${-((offset * 1.7) % (n * 5))}s` }}>
-      {photos.map((src, i) => <img key={src} src={src} alt="" loading="lazy" decoding="async" style={{ animationDelay: `calc(var(--start) + ${i * 5}s)` }} />)}
-    </span>
-  )
-}
-
-/* Phones cannot hover: the first tap flips a system card, a tap on the flipped card opens the form */
-let flipped = null
-function tapFlip(e) {
-  if (!window.matchMedia('(hover: none)').matches) return
-  const card = e.currentTarget
-  if (card.classList.contains('is-flipped')) return
-  e.preventDefault()
-  flipped?.classList.remove('is-flipped')
-  card.classList.add('is-flipped')
-  flipped = card
-}
-
-/* Home: a card title types itself out when the card comes into view */
-function TypeTitle({ text }) {
-  const ref = useRef(null)
-  const seen = useInView(ref, { once: true, margin: '-12% 0px' })
-  const still = useReducedMotion()
-  const [n, setN] = useState(0)
-  useEffect(() => {
-    if (!seen || still) return
-    let i = 0
-    const id = setInterval(() => { i += 1; setN(i); if (i >= text.length) clearInterval(id) }, 45)
-    return () => clearInterval(id)
-  }, [seen, still, text])
-  const done = still || n >= text.length
-  // the untyped part stays in place, invisible, so the card never jumps
-  return (
-    <h3 ref={ref} aria-label={text}>
-      <span aria-hidden="true">{done ? text : text.slice(0, n)}{!done && seen && <i className="sol-caret" />}<span className="sol-ghost">{done ? '' : text.slice(n)}</span></span>
-    </h3>
-  )
-}
-
-/* Home: description words come into focus one after another as you scroll */
-function Word({ progress, from, to, children }) {
-  const opacity = useTransform(progress, [from, to], [0.12, 1])
-  const filter = useTransform(progress, [from, to], ['blur(6px)', 'blur(0px)'])
-  const y = useTransform(progress, [from, to], [8, 0])
-  return <motion.span className="sol-word" style={{ opacity, filter, y }}>{children} </motion.span>
-}
-function FocusText({ text }) {
-  const ref = useRef(null)
-  const still = useReducedMotion()
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.95', 'start 0.55'] })
-  if (still) return <p>{text}</p>
-  const words = text.split(' ')
-  return (
-    <p ref={ref} aria-label={text}>
-      <span aria-hidden="true">{words.map((w, i) => <Word key={i} progress={scrollYProgress} from={i / (words.length + 2)} to={(i + 3) / (words.length + 2)}>{w}</Word>)}</span>
-    </p>
-  )
-}
+/* One line icon per system, matched by keywords in its name, else by its group */
+const ICON_BY_WORD = [
+  [/erp|business management|information/i, 'layers'], [/crm/i, 'team'], [/inventory|stock/i, 'bag'], [/point of sale|pos/i, 'cart'],
+  [/employee|job/i, 'briefcase'], [/project|task|performance/i, 'steps'], [/sacco|loan|microfinance/i, 'coins'], [/mobile money|payment/i, 'wallet'],
+  [/charity|donation/i, 'heart'], [/hospital/i, 'plusCross'], [/hotel/i, 'bed'], [/restaurant|food/i, 'bag'], [/tourism|travel/i, 'globe'],
+  [/school|elearning/i, 'cap'], [/voting|election/i, 'star'], [/survey|poll/i, 'chat'], [/park|facility/i, 'house'], [/e.?commerce/i, 'cart'],
+  [/taxi/i, 'truck'], [/real estate/i, 'house'], [/event|ticket/i, 'ticket'], [/farm/i, 'sprout'], [/chat|messag|chatbot/i, 'chat'],
+  [/content management|website/i, 'globe'], [/cctv|camera/i, 'camera'], [/intrusion|smoke|fire/i, 'shield'], [/embedded|robot/i, 'chip'],
+]
+const ICON_BY_GROUP = { enterprise: 'layers', finance: 'coins', health: 'plusCross', education: 'cap', commerce: 'cart', communication: 'chat', security: 'shield' }
+const solutionIcon = (title, group) => (ICON_BY_WORD.find(([re]) => re.test(title)) || [])[1] || ICON_BY_GROUP[group] || 'layers'
 
 /* ─── Industries ─── */
 export function IndustriesGrid({ limit }) {

@@ -133,7 +133,7 @@ export default function Home() {
       </section>
 
       {/* Solutions */}
-      <section className="section section--night">
+      <section className="section section--systems">
         <div className="container">
           <div className="section-head" style={{ gridTemplateColumns: '1fr' }}>
             <h2 className="h-1">{solutionCount}+ systems deployed</h2>
