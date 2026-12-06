@@ -3,7 +3,6 @@
 // plays it backwards, so they close again.
 import { useEffect, useRef } from 'react'
 import { useReducedMotion, useScroll } from 'framer-motion'
-import { LineIcon } from './MenuIcons.jsx'
 import { values } from '../data/site.js'
 
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
@@ -41,9 +40,9 @@ function Back() {
 function Face({ v }) {
   return (
     <>
-      <div className="vc__top"><h3>{v.title}</h3><LineIcon name={v.icon} size={30} stroke={1.6} /></div>
+      <div className="vc__top"><h3>{v.title}</h3></div>
       <ul aria-label={v.text}>{v.points.map((t) => <li key={t}>{t}</li>)}</ul>
-      <div className="vc__bottom" aria-hidden="true"><LineIcon name={v.icon} size={30} stroke={1.6} /><span>{v.title}</span></div>
+      <div className="vc__bottom" aria-hidden="true"><span>{v.title}</span></div>
     </>
   )
 }
