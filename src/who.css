@@ -3,7 +3,7 @@
 .who__stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: radial-gradient(60% 70% at 72% 52%, #23838a 0%, #125560 42%, #0a3a40 100%); }
 .who__inner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: center; height: 100%; max-width: 1640px; margin: 0 auto; padding: 100px 80px 30px max(var(--gutter), 6vw); }
 .who__text { position: relative; z-index: 1; }
-.who h2 { margin: 0 0 28px; font: 700 42px/1.1 var(--sans); letter-spacing: -.015em; color: #ff9a3c; }
+.who h2 { margin: 0 0 52px; font: 700 84px/1.05 var(--sans); letter-spacing: -.015em; color: #ff9a3c; }
 .who p { margin: 0 0 .7em; max-width: 20em; font: 700 clamp(21px, min(2.33vw, 3.9vh), 37.5px)/1.2 var(--sans); letter-spacing: -.02em; }
 .who p:last-child { margin-bottom: 0; }
 .who__art { position: relative; height: 100%; min-width: 0; }
@@ -12,7 +12,7 @@
   .who { height: 280vh; }
   .who__inner { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: 8px; padding: 84px max(84px, var(--gutter)) 34px var(--gutter); }
   .who__art { grid-row: 1; margin-right: -68px; }
-  .who h2 { margin-bottom: 12px; font-size: 30px; }
+  .who h2 { margin-bottom: 26px; font-size: clamp(36px, 11.6vw, 60px); white-space: nowrap; }
   .who p { font-size: clamp(15px, 4.05vw, 25.5px); line-height: 1.22; margin-bottom: .5em; }
   .who__stage { background: radial-gradient(110% 50% at 50% 32%, #23838a 0%, #125560 50%, #0a3a40 100%); }
 }
